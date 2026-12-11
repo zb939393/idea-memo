@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光备忘录 · 灵感与提醒</title>
+<style>
+  :root{
+    --bg:#f5f3ef;
+    --surface:#ffffff;
+    --surface-2:#faf8f5;
+    --surface-3:#f1ede7;
+    --text:#2b2925;
+    --muted:#8b857c;
+    --line:#e9e4dc;
+    --accent:#d9785a;
+    --accent-deep:#b85d42;
+    --accent-soft:#fbeae3;
+    --teal:#3f6762;
+    --teal-soft:#e7f0ee;
+    --success:#6d9c86;
+    --warn:#d9a441;
+    --warn-soft:#fbf1dc;
+    --danger:#c76057;
+    --shadow:0 12px 34px rgba(54,45,36,.08);
+    --shadow-sm:0 4px 14px rgba(54,45,36,.06);
+    --radius:18px;
+    --radius-sm:12px;
+  }
+  [data-theme="dark"]{
+    --bg:#1d1c1a;
+    --surface:#272522;
+    --surface-2:#2f2c29;
+    --surface-3:#37332f;
+    --text:#f0ece6;
+    --muted:#a49d93;
+    --line:#3b3733;
+    --accent:#e08a6c;
+    --accent-deep:#ef9d7f;
+    --accent-soft:#3d2e28;
+    --teal:#8fbcb4;
+    --teal-soft:#253a37;
+    --success:#86b79f;
+    --warn:#e0b45f;
+    --warn-soft:#3d3323;
+    --danger:#dc7d74;
+    --shadow:0 12px 34px rgba(0,0,0,.28);
+    --shadow-sm:0 4px 14px rgba(0,0,0,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    transition:background .25s,color .25s;
+  }
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:none;background:none}
+  .icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .icon-sm{width:15px;height:15px}
+  .icon-lg{width:22px;height:22px}
+
+  .app{display:grid;grid-template-columns:246px 1fr;min-height:100vh}
+
+  /* Sidebar */
+  .sidebar{
+    background:var(--surface);
+    border-right:1px solid var(--line);
+    padding:26px 18px 20px;
+    display:flex;flex-direction:column;gap:24px;
+    position:sticky;top:0;height:100vh;overflow-y:auto;
+  }
+  .brand{display:flex;align-items:center;gap:11px;padding:0 8px}
+  .brand-mark{
+    width:38px;height:38px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),#e9a883);
+    display:grid;place-items:center;color:#fff;
+    box-shadow:0 6px 16px rgba(217,120,90,.32);
+  }
+  .brand-name{font-size:17px;font-weight:700;letter-spacing:.5px}
+  .brand-sub{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+
+  .nav-group{display:flex;flex-direction:column;gap:4px}
+  .nav-label{font-size:11px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;padding:0 10px 6px;font-weight:600}
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:10px 12px;border-radius:11px;
+    color:var(--muted);font-size:14px;font-weight:500;
+    transition:background .18s,color .18s;text-align:left;width:100%;
+  }
+  .nav-item:hover{background:var(--surface-3);color:var(--text)}
+  .nav-item.active{background:var(--accent-soft);color:var(--accent-deep);font-weight:600}
+  .nav-item .count{margin-left:auto;font-size:11px;background:var(--surface-3);color:var(--muted);padding:1px 7px;border-radius:20px}
+  .nav-item.active .count{background:var(--surface);color:var(--accent-deep)}
+
+  .side-card{margin-top:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px}
+  .side-card h4{font-size:12px;color:var(--muted);margin-bottom:8px;letter-spacing:.6px}
+  .side-card p{font-size:12px;color:var(--muted);line-height:1.6}
+  .side-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .mini-btn{border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;transition:.18s}
+  .mini-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* Main */
+  .main{padding:28px 34px 60px;max-width:1440px;width:100%;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+  .greeting h1{font-size:25px;font-weight:700;letter-spacing:-.4px}
+  .greeting p{font-size:13px;color:var(--muted);margin-top:3px}
+  .top-actions{display:flex;align-items:center;gap:10px}
+  .search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 13px;min-width:220px;box-shadow:var(--shadow-sm)}
+  .search-box input{border:none;outline:none;background:transparent;width:100%;font-size:13px}
+  .search-box input::placeholder{color:var(--muted)}
+  .icon-btn{width:38px;height:38px;border-radius:11px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);transition:.18s}
+  .icon-btn:hover{color:var(--accent);border-color:var(--accent)}
+  .primary-btn{background:var(--accent);color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;box-shadow:0 6px 16px rgba(217,120,90,.25);transition:.18s}
+  .primary-btn:hover{background:var(--accent-deep);transform:translateY(-1px)}
+
+  /* Quick capture */
+  .capture{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;box-shadow:var(--shadow);margin-bottom:24px;
+    position:relative;overflow:hidden;
+  }
+  .capture:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--accent),#e9a883)}
+  .capture-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--accent-deep);font-size:13px;font-weight:600;flex-wrap:wrap}
+  .service-badge{font-size:10.5px;font-weight:500;padding:3px 9px;border-radius:20px;margin-left:auto}
+  .service-badge.ok{background:var(--teal-soft);color:var(--teal)}
+  .service-badge.warn{background:var(--warn-soft);color:var(--warn)}
+  .capture-row{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr auto;gap:10px;align-items:end}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.4px}
+  .field input,.field textarea,.field select{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+    padding:9px 11px;font-size:13px;outline:none;width:100%;transition:border-color .18s,box-shadow .18s;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .capture-row .primary-btn{height:38px}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:13px}
+  .stat-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .stat-icon.purple{background:var(--accent-soft);color:var(--accent)}
+  .stat-icon.teal{background:var(--teal-soft);color:var(--teal)}
+  .stat-icon.warn{background:var(--warn-soft);color:var(--warn)}
+  .stat-icon.green{background:var(--teal-soft);color:var(--success)}
+  .stat-num{font-size:22px;font-weight:700;line-height:1.1}
+  .stat-label{font-size:11px;color:var(--muted);margin-top:2px}
+
+  /* Toolbar */
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{padding:7px 13px;border-radius:20px;border:1px solid var(--line);background:var(--surface);font-size:12px;color:var(--muted);transition:.18s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.active{background:var(--text);color:var(--surface);border-color:var(--text)}
+  .toolbar-right{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .toolbar-right select{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:12px;outline:none}
+
+  /* Cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:15px;align-items:start}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:17px 18px;box-shadow:var(--shadow-sm);position:relative;
+    transition:transform .2s,box-shadow .2s,border-color .2s;
+    animation:fadeUp .35s ease both;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+  .card.overdue{border-left:3px solid var(--danger)}
+  .card.done{opacity:.72}
+  .card.done .card-title{text-decoration:line-through;color:var(--muted)}
+  .card-top{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px}
+  .priority-dot{width:9px;height:9px;border-radius:50%;margin-top:7px;flex:none}
+  .priority-high{background:var(--danger)}
+  .priority-medium{background:var(--warn)}
+  .priority-low{background:var(--success)}
+  .card-title{font-size:15px;font-weight:650;line-height:1.45;word-break:break-word;flex:1}
+  .card-content{font-size:12.5px;color:var(--muted);line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:76px;overflow:hidden;margin-bottom:12px}
+  .card-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+  .tag{font-size:10.5px;padding:3px 8px;border-radius:6px;background:var(--surface-3);color:var(--muted);display:flex;align-items:center;gap:4px}
+  .tag.due{background:var(--accent-soft);color:var(--accent-deep)}
+  .tag.due.soon{background:var(--warn-soft);color:var(--warn)}
+  .tag.due.late{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+  .tag.cat{background:var(--teal-soft);color:var(--teal)}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:11px;gap:6px}
+  .card-time{font-size:10.5px;color:var(--muted)}
+  .card-actions{display:flex;gap:3px;opacity:0;transition:opacity .18s}
+  .card:hover .card-actions,.card:focus-within .card-actions{opacity:1}
+  .act-btn{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted);transition:.18s}
+  .act-btn:hover{background:var(--surface-3);color:var(--text)}
+  .act-btn.danger:hover{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger)}
+  .act-btn.success:hover{background:var(--teal-soft);color:var(--success)}
+
+  .empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--muted)}
+  .empty-icon{width:66px;height:66px;margin:0 auto 16px;border-radius:20px;background:var(--surface-2);border:1px dashed var(--line);display:grid;place-items:center;color:var(--accent)}
+  .empty h3{font-size:16px;color:var(--text);margin-bottom:6px}
+  .empty p{font-size:12.5px}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(30,26,22,.42);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:80;animation:fadeIn .2s ease}
+  .overlay.show{display:flex}
+  .modal{background:var(--surface);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.2);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:pop .25s ease}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--line)}
+  .modal-head h3{font-size:17px;font-weight:650;display:flex;align-items:center;gap:9px}
+  .modal-body{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+  .modal-body .field input,.modal-body .field textarea,.modal-body .field select{background:var(--surface-2)}
+  .modal-foot{display:flex;justify-content:flex-end;gap:9px;padding:0 22px 22px}
+  .ghost-btn{border:1px solid var(--line);border-radius:11px;padding:9px 15px;font-size:13px;color:var(--muted);transition:.18s}
+  .ghost-btn:hover{border-color:var(--text);color:var(--text)}
+
+  /* Reminder */
+  #reminderOverlay{z-index:100}
+  .reminder-card{max-width:440px;width:100%;background:var(--surface);border-radius:22px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.3);animation:popIn .3s ease}
+  .reminder-top{background:linear-gradient(135deg,var(--accent),#e9a883);padding:22px 24px;color:#fff;display:flex;align-items:center;gap:12px}
+  .reminder-top .icon-lg{width:26px;height:26px}
+  .reminder-top h3{font-size:17px;font-weight:700}
+  .reminder-body{padding:22px 24px 20px;background:var(--surface)}
+  .reminder-title{font-size:18px;font-weight:700;margin-bottom:8px}
+  .reminder-content{font-size:13px;color:var(--muted);line-height:1.75;white-space:pre-wrap;max-height:150px;overflow:auto}
+  .reminder-time{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--accent-deep);margin-top:12px;background:var(--accent-soft);padding:7px 10px;border-radius:9px;width:fit-content}
+  .reminder-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .remind-btn{border-radius:10px;padding:9px 14px;font-size:12.5px;font-weight:600;transition:.18s}
+  .remind-btn.done{background:var(--success);color:#fff}
+  .soft-btn{background:var(--surface-3);color:var(--muted);border-radius:10px;padding:9px 13px;font-size:12.5px;transition:.18s}
+  .mini-btn:hover,.soft-btn:hover{color:var(--text)}
+
+  /* Toast */
+  .toast-wrap{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;gap:9px;z-index:300}
+  .toast{background:var(--text);color:var(--surface);padding:11px 16px;border-radius:11px;font-size:12.5px;box-shadow:var(--shadow);animation:slideIn .25s ease both;display:flex;align-items:center;gap:8px}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(30,26,22,.45);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+  .overlay.show{display:flex}
+  .modal{background:var(--surface);border-radius:20px;width:min(560px,100%);max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.22);animation:pop .25s ease both}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line)}
+  .modal-head h2{font-size:17px;font-weight:650}
+  .modal-body{padding:22px 24px;display:flex;flex-direction:column;gap:15px}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--line)}
+  .ghost-btn{padding:9px 15px;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .ghost-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .modal-grid .full{grid-column:1/-1}
+  .notice{background:var(--teal-soft);color:var(--teal);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6}
+  .notice.warn{background:var(--warn-soft);color:var(--warn)}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  @keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+  @media(max-width:960px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 18px;border-right:none;border-bottom:1px solid var(--line)}
+    .nav-group{flex-direction:row;flex-wrap:wrap}
+    .nav-item{width:auto;padding:8px 11px}
+    .side-card{display:none}
+    .main{padding:20px 18px 50px}
+    .capture-row{grid-template-columns:1fr 1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:560px){
+    .capture-row{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr;gap:9px}
+    .stat{padding:12px;gap:9px}
+    .stat-num{font-size:18px}
+    .modal-grid{grid-template-columns:1fr}
+    .top-actions{width:100%}
+    .search-box{flex:1;min-width:0}
+  }
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.6L12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 3z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 4h16l2 10v6H2v-6L4 4z"/><path d="M2 14h6l1.5 3h5L16 14h6"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 19h16"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-snooze" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9h4l-4 6h4"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg class="icon icon-lg"><use href="#i-spark"/></svg></div>
+      <div><div class="brand-name">拾光备忘录</div><div class="brand-sub">Idea & Reminder</div></div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">视图</div>
+      <button class="nav-item active" data-view="all"><svg class="icon"><use href="#i-inbox"/></svg>全部灵感<span class="count" id="countAll">0</span></button>
+      <button class="nav-item" data-view="active"><svg class="icon"><use href="#i-spark"/></svg>进行中<span class="count" id="countActive">0</span></button>
+      <button class="nav-item" data-view="done"><svg class="icon"><use href="#i-check"/></svg>已完成<span class="count" id="countDone">0</span></button>
+      <button class="nav-item" data-view="overdue"><svg class="icon"><use href="#i-bell"/></svg>已逾期<span class="count" id="countOverdue">0</span></button>
+      <button class="nav-item" data-view="trash"><svg class="icon"><use href="#i-trash"/></svg>回收站<span class="count" id="countTrash">0</span></button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">分类</div>
+      <div id="categoryNav"></div>
+    </div>
+
+    <div class="side-card">
+      <h4>提醒状态</h4>
+      <p id="notifStatus">浏览器通知尚未开启。添加带提醒的灵感时会自动请求授权。</p>
+      <div class="side-actions">
+        <button class="mini-btn" id="notifyBtn"><svg class="icon icon-sm"><use href="#i-bell"/></svg>开启桌面通知</button>
+        <button class="mini-btn" id="testReminderBtn"><svg class="icon icon-sm"><use href="#i-bell"/></svg>测试弹窗</button>
+        <button class="mini-btn" id="bindFileBtn"><svg class="icon icon-sm"><use href="#i-file"/></svg>绑定主动提醒文件</button>
+        <button class="mini-btn" id="settingsBtn">导出 / 导入</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="greeting">
+        <h1 id="greetingTitle">今天有什么好想法？</h1>
+        <p id="greetingSub">把一闪而过的灵感记下来，到点它会提醒你。</p>
+      </div>
+      <div class="top-actions">
+        <div class="search-box"><svg class="icon icon-sm"><use href="#i-search"/></svg><input id="searchInput" placeholder="搜索灵感、内容、分类…"></div>
+        <button class="icon-btn" id="themeBtn" title="切换主题"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button class="primary-btn" id="newBtn"><svg class="icon icon-sm"><use href="#i-plus"/></svg>写一条</button>
+      </div>
+    </div>
+
+    <section class="capture">
+      <div class="capture-head"><svg class="icon icon-sm"><use href="#i-spark"/></svg>快速捕捉灵感<span class="service-badge warn" id="serviceBadge">检测本地服务中…</span></div>
+      <div class="capture-row">
+        <div class="field"><label>标题 / 一句话灵感</label><input id="qTitle" placeholder="例如：做一个周报自动汇总工具"></div>
+        <div class="field"><label>分类</label><input id="qCategory" placeholder="产品 / 生活 / 学习" list="categoryList"></div>
+        <div class="field"><label>优先级</label><select id="qPriority"><option value="medium">普通</option><option value="high">重要</option><option value="low">随手记</option></select></div>
+        <div class="field"><label>提醒时间</label><input id="qRemind" type="datetime-local"></div>
+        <button class="primary-btn" id="qAdd"><svg class="icon icon-sm"><use href="#i-plus"/></svg>记下</button>
+      </div>
+      <datalist id="categoryList"></datalist>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-icon purple"><svg class="icon"><use href="#i-spark"/></svg></div><div><div class="stat-num" id="statTotal">0</div><div class="stat-label">灵感总数</div></div></div>
+      <div class="stat"><div class="stat-icon teal"><svg class="icon"><use href="#i-inbox"/></svg></div><div><div class="stat-num" id="statActive">0</div><div class="stat-label">待跟进</div></div></div>
+      <div class="stat"><div class="stat-icon warn"><svg class="icon"><use href="#i-clock"/></svg></div><div><div class="stat-num" id="statSoon">0</div><div class="stat-label">24 小时内提醒</div></div></div>
+      <div class="stat"><div class="stat-icon green"><svg class="icon"><use href="#i-check"/></svg></div><div><div class="stat-num" id="statDone">0</div><div class="stat-label">已实现</div></div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left" id="filterChips">
+        <button class="chip active" data-sort="remind">按提醒时间</button>
+        <button class="chip" data-sort="created">按创建时间</button>
+        <button class="chip" data-sort="priority">按优先级</button>
+      </div>
+      <div class="toolbar-right"><span id="resultCount">共 0 条</span><select id="repeatFilter"><option value="all">全部重复</option><option value="none">不重复</option><option value="daily">每天</option><option value="weekly">每周</option></select></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<!-- Editor modal -->
+<div class="overlay" id="editorOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3><svg class="icon"><use href="#i-edit"/></svg><span id="editorTitle">编辑灵感</span></h3><button class="icon-btn" data-close="editorOverlay"><svg class="icon icon-sm"><use href="#i-close"/></svg></button></div>
+    <div class="modal-body">
+      <div class="field"><label>标题</label><input id="eTitle" placeholder="给灵感起个名字"></div>
+      <div class="field full"><label>详细内容</label><textarea id="eContent" rows="5" placeholder="展开说说这个想法…"></textarea></div>
+      <div class="modal-grid">
+        <div class="field"><label>分类</label><input id="eCategory" placeholder="例如：产品创意" list="categoryList"></div>
+        <div class="field"><label>优先级</label><select id="ePriority"><option value="medium">普通</option><option value="high">重要</option><option value="low">随手记</option></select></div>
+        <div class="field"><label>提醒时间</label><input id="eRemind" type="datetime-local"></div>
+        <div class="field"><label>重复</label><select id="eRepeat"><option value="none">不重复</option><option value="daily">每天</option><option value="weekly">每周</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="ghost-btn" data-close="editorOverlay">取消</button><button class="primary-btn" id="eSave">保存修改</button></div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="overlay" id="settingsOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3><svg class="icon"><use href="#i-file"/></svg>数据与提醒</h3><button class="icon-btn" data-close="settingsOverlay"><svg class="icon icon-sm"><use href="#i-close"/></svg></button></div>
+    <div class="modal-body">
+      <div class="field"><label>提醒方式</label><select id="modeSelect"><option value="both">应用弹窗 + 日历（推荐）</option><option value="popup">仅应用弹窗（页面开着时到点弹出）</option><option value="calendar">仅日历提醒（需导入 .ics）</option></select></div>
+      <div class="notice">默认「应用弹窗 + 日历」：页面开着时到点会直接弹窗；同时把提醒写入 <b>.ics</b> 日历文件。若想页面关闭后仍提醒，请点下方「绑定数据文件」+「绑定日历文件」，并把 .ics 导入系统日历一次。</div>
+      <div class="side-actions">
+        <button class="mini-btn" id="bindICSBtn"><svg class="icon icon-sm"><use href="#i-calendar"/></svg>绑定日历文件</button>
+        <button class="mini-btn" id="icsBtn"><svg class="icon icon-sm"><use href="#i-download"/></svg>导出日历 .ics</button>
+        <button class="mini-btn" id="notifyBtn2"><svg class="icon icon-sm"><use href="#i-bell"/></svg>开启桌面通知</button>
+        <button class="mini-btn" id="testReminderBtn2"><svg class="icon icon-sm"><use href="#i-bell"/></svg>测试弹窗</button>
+        <button class="mini-btn" id="bindFileBtn2"><svg class="icon icon-sm"><use href="#i-file"/></svg>绑定数据文件</button>
+        <button class="mini-btn" id="exportBtn"><svg class="icon icon-sm"><use href="#i-download"/></svg>导出 JSON</button>
+        <button class="mini-btn" id="importBtn"><svg class="icon icon-sm"><use href="#i-upload"/></svg>导入 JSON</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+      <div class="notice warn" id="icsStatus">尚未绑定日历文件。</div>
+      <div class="notice warn" id="bindStatus">尚未绑定数据文件。</div>
+    </div>
+    <div class="modal-foot"><button class="ghost-btn" data-close="settingsOverlay">关闭</button></div>
+  </div>
+</div>
+
+<!-- Reminder modal -->
+<div class="overlay" id="reminderOverlay">
+  <div class="reminder-card">
+    <div class="reminder-top"><svg class="icon icon-lg"><use href="#i-bell"/></svg><div><h3>灵感提醒到了</h3><div style="font-size:11px;opacity:.85">该回头看看这个想法了</div></div></div>
+    <div class="reminder-body">
+      <div class="reminder-title" id="rTitle"></div>
+      <div class="reminder-content" id="rContent"></div>
+      <div class="reminder-time"><svg class="icon icon-sm"><use href="#i-clock"/></svg><span id="rTime"></span></div>
+      <div class="reminder-actions">
+        <button class="remind-btn done" id="rDone"><svg class="icon icon-sm"><use href="#i-check"/></svg> 已完成</button>
+        <button class="soft-btn" data-snooze="5">5 分钟后再提醒</button>
+        <button class="soft-btn" data-snooze="30">30 分钟后再提醒</button>
+        <button class="soft-btn" data-close="reminderOverlay">知道了</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function(){
+  "use strict";
+  const KEY="ideaMemo.data.v1";
+  const THEME_KEY="ideaMemo.theme";
+  const MODE_KEY="ideaMemo.remindMode.v2";
+  const baseTitle=document.title;
+  const DB_NAME="ideaMemoFiles";
+  const $=(s,r=document)=>r.querySelector(s);
+  const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  let memos=[];
+  let view="all", sort="remind", query="", category="all", repeatFilter="all";
+  let editingId=null, currentReminderId=null, fileHandle=null, icsHandle=null;
+  let remindMode="both";
+  let apiReady=false;
+
+  /* ---------- Storage ---------- */
+  async function detectAPI(){
+    try{
+      const r=await fetch("/api/ping",{cache:"no-store"});
+      apiReady=r.ok&&(await r.text()).trim()==="pong";
+    }catch(e){ apiReady=false; }
+    const badge=$("#serviceBadge");
+    if(badge){
+      badge.textContent=apiReady?"本地服务已连接 · 到点系统弹窗":"预览模式 · 请运行「启动备忘录.bat」开启离站提醒";
+      badge.className="service-badge "+(apiReady?"ok":"warn");
+    }
+    return apiReady;
+  }
+  async function load(){
+    await detectAPI();
+    memos=[];
+    if(apiReady){
+      try{
+        const r=await fetch("/api/memos",{cache:"no-store"});
+        if(r.ok){ const d=await r.json(); if(Array.isArray(d)) memos=d; }
+      }catch(e){}
+    }
+    if(!memos.length){
+      try{ const raw=localStorage.getItem(KEY); const d=raw?JSON.parse(raw):[]; if(Array.isArray(d)) memos=d; }
+      catch(e){ memos=[]; }
+    }
+    const t=localStorage.getItem(THEME_KEY)||"light";
+    document.documentElement.dataset.theme=t;
+    remindMode=localStorage.getItem(MODE_KEY)||"both";
+    updateThemeIcon();
+  }
+  function save(){
+    localStorage.setItem(KEY,JSON.stringify(memos));
+    if(apiReady){
+      fetch("/api/memos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(memos)})
+        .then(r=>{ if(!r.ok) throw new Error("save failed"); })
+        .catch(()=>toast("本地保存失败，请检查服务是否运行"));
+    }
+    syncToFile();
+    syncToICS();
+    render();
+  }
+  function openHandleDB(){
+    return new Promise((res,rej)=>{
+      const req=indexedDB.open(DB_NAME,1);
+      req.onupgradeneeded=()=>req.result.createObjectStore("handles");
+      req.onsuccess=()=>res(req.result);
+      req.onerror=()=>rej(req.error);
+    });
+  }
+  async function getHandle(key){
+    try{
+      const db=await openHandleDB();
+      return await new Promise((res,rej)=>{
+        const tx=db.transaction("handles","readonly");
+        const rq=tx.objectStore("handles").get(key);
+        rq.onsuccess=()=>res(rq.result||null);
+        rq.onerror=()=>rej(rq.error);
+      });
+    }catch(e){ return null; }
+  }
+  async function putHandle(h,key){
+    const db=await openHandleDB();
+    await new Promise((res,rej)=>{
+      const tx=db.transaction("handles","readwrite");
+      tx.objectStore("handles").put(h,key);
+      tx.oncomplete=res; tx.onerror=()=>rej(tx.error);
+    });
+  }
+  async function writeHandle(handle,content){
+    if(!handle) return;
+    try{
+      const w=await handle.createWritable();
+      await w.write(content);
+      await w.close();
+    }catch(e){ /* permission may be revoked; ignore */ }
+  }
+  async function syncToFile(){ await writeHandle(fileHandle,JSON.stringify(memos,null,2)); }
+  async function syncToICS(){ await writeHandle(icsHandle,buildICS()); }
+  async function bindFile(){
+    if(!window.showSaveFilePicker){ toast("当前浏览器不支持文件绑定，请用 Chrome / Edge"); return; }
+    try{
+      const h=await window.showSaveFilePicker({
+        suggestedName:"memos.json",
+        types:[{description:"JSON 数据文件",accept:{"application/json":[".json"]}}]
+      });
+      fileHandle=h;
+      await putHandle(h,"dataFile");
+      await syncToFile();
+      $("#bindStatus").textContent="已绑定数据文件，改动会自动写入本地文件。";
+      toast("数据文件已绑定，主动提醒可读取该文件");
+    }catch(e){ /* user cancelled */ }
+  }
+  async function bindICS(){
+    if(!window.showSaveFilePicker){ toast("当前浏览器不支持文件绑定，请用 Chrome / Edge"); return; }
+    try{
+      const h=await window.showSaveFilePicker({
+        suggestedName:"灵感提醒.ics",
+        types:[{description:"日历文件",accept:{"text/calendar":[".ics"]}}]
+      });
+      icsHandle=h;
+      await putHandle(h,"icsFile");
+      await syncToICS();
+      $("#icsStatus").textContent="已绑定日历文件，到点提醒会写入系统日历文件。";
+      toast("日历文件已绑定，可在系统日历中导入一次");
+    }catch(e){ /* user cancelled */ }
+  }
+
+  /* ---------- Helpers ---------- */
+  function toLocalInput(iso){
+    if(!iso) return "";
+    const d=new Date(iso);
+    if(isNaN(d.getTime())) return "";
+    const p=n=>String(n).padStart(2,"0");
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
+  }
+  function fromLocalInput(v){ return v?new Date(v).toISOString():null; }
+  function fmt(iso){
+    if(!iso) return "无提醒";
+    const d=new Date(iso), now=new Date();
+    const same=d.toDateString()===now.toDateString();
+    const t=d.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});
+    if(same) return "今天 "+t;
+    const diff=(d-now)/86400000;
+    if(diff>=0&&diff<1) return "明天 "+t;
+    return (d.getMonth()+1)+"月"+d.getDate()+"日 "+t;
+  }
+  function isOverdue(m){ return !m.completedAt&&!m.archived&&m.remindAt&&new Date(m.remindAt).getTime()<Date.now(); }
+  function isSoon(m){ if(!m.remindAt||m.completedAt||m.archived) return false; const t=new Date(m.remindAt).getTime(); return t>=Date.now()&&t-Date.now()<=86400000; }
+  function nextOccurrence(iso,repeat){
+    const d=new Date(iso);
+    if(repeat==="daily") d.setDate(d.getDate()+1);
+    else if(repeat==="weekly") d.setDate(d.getDate()+7);
+    else return null;
+    while(d.getTime()<=Date.now()) d.setDate(d.getDate()+(repeat==="daily"?1:7));
+    return d.toISOString();
+  }
+  function toast(msg){
+    const el=document.createElement("div");
+    el.textContent=msg;
+    el.style.cssText="background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:11px;padding:11px 15px;font-size:12px;box-shadow:var(--shadow);animation:slideIn .25s ease both;color:var(--text)";
+    $("#toastWrap").appendChild(el);
+    setTimeout(()=>{el.style.opacity="0";el.style.transition="opacity .3s";setTimeout(()=>el.remove(),300);},3200);
+  }
+  function updateThemeIcon(){
+    const dark=document.documentElement.dataset.theme==="dark";
+    $("#themeBtn").innerHTML='<svg class="icon"><use href="#'+(dark?"i-sun":"i-moon")+'"/></svg>';
+  }
+
+  /* ---------- Render ---------- */
+  function categories(){
+    const set=new Set(["产品创意","生活","学习","工作","随手记"]);
+    memos.forEach(m=>{if(m.category&&!m.archived) set.add(m.category);});
+    return Array.from(set);
+  }
+  function filtered(){
+    let list=memos.filter(m=>{
+      if(view==="trash") return !!m.archived;
+      if(m.archived) return false;
+      if(view==="active") return !m.completedAt;
+      if(view==="done") return !!m.completedAt;
+      if(view==="overdue") return isOverdue(m);
+      return true;
+    });
+    if(category!=="all") list=list.filter(m=>m.category===category);
+    if(repeatFilter!=="all") list=list.filter(m=>(m.repeat||"none")===repeatFilter);
+    if(query){
+      const q=query.toLowerCase();
+      list=list.filter(m=>(m.title+" "+(m.content||"")+" "+(m.category||"")).toLowerCase().includes(q));
+    }
+    const pr={high:0,medium:1,low:2};
+    list.sort((a,b)=>{
+      if(sort==="created") return new Date(b.createdAt)-new Date(a.createdAt);
+      if(sort==="priority") return (pr[a.priority]??1)-(pr[b.priority]??1)||new Date(a.remindAt||9e15)-new Date(b.remindAt||9e15);
+      return new Date(a.remindAt||9e15)-new Date(b.remindAt||9e15);
+    });
+    return list;
+  }
+  function render(){
+    const active=memos.filter(m=>!m.archived);
+    $("#countAll").textContent=active.length;
+    $("#countActive").textContent=active.filter(m=>!m.completedAt).length;
+    $("#countDone").textContent=active.filter(m=>m.completedAt).length;
+    $("#countOverdue").textContent=active.filter(isOverdue).length;
+    $("#countTrash").textContent=memos.filter(m=>m.archived).length;
+    $("#statTotal").textContent=active.length;
+    $("#statActive").textContent=active.filter(m=>!m.completedAt).length;
+    $("#statSoon").textContent=active.filter(isSoon).length;
+    $("#statDone").textContent=active.filter(m=>m.completedAt).length;
+
+    const cats=categories();
+    $("#categoryNav").innerHTML='<button class="nav-item '+(category==="all"?"active":"")+'" data-cat="all"><svg class="icon"><use href="#i-tag"/></svg>所有分类</button>'+
+      cats.slice(0,8).map(c=>'<button class="nav-item '+(category===c?"active":"")+'" data-cat="'+esc(c)+'"><svg class="icon"><use href="#i-tag"/></svg>'+esc(c)+'</button>').join("");
+    $("#categoryList").innerHTML=cats.map(c=>'<option value="'+esc(c)+'"></option>').join("");
+
+    const list=filtered();
+    $("#resultCount").textContent="共 "+list.length+" 条";
+    if(!list.length){
+      $("#grid").innerHTML='<div class="empty"><div class="empty-icon"><svg class="icon icon-lg"><use href="#i-spark"/></svg></div><h3>这里还很安静</h3><p>在上方写下一闪而过的灵感，或换个筛选条件看看。</p></div>';
+      return;
+    }
+    $("#grid").innerHTML=list.map(m=>{
+      const late=isOverdue(m), soon=isSoon(m);
+      const dueCls=late?"late":(soon?"soon":"");
+      return '<article class="card '+(late?"overdue":"")+' '+(m.completedAt?"done":"")+'" data-id="'+m.id+'">'+
+        '<div class="card-top"><span class="priority-dot priority-'+(m.priority||"medium")+'"></span><div class="card-title">'+esc(m.title)+'</div></div>'+
+        (m.content?'<div class="card-content">'+esc(m.content)+'</div>':'')+
+        '<div class="card-meta">'+
+          (m.category?'<span class="tag cat"><svg class="icon icon-sm"><use href="#i-tag"/></svg>'+esc(m.category)+'</span>':'')+
+          (m.remindAt?'<span class="tag due '+dueCls+'"><svg class="icon icon-sm"><use href="#i-clock"/></svg>'+(late?"已逾期 · ":"")+fmt(m.remindAt)+'</span>':'')+
+          ((m.repeat&&m.repeat!=="none")?'<span class="tag">'+ (m.repeat==="daily"?"每天":"每周") +'</span>':'')+
+          (m.completedAt?'<span class="tag">已完成</span>':'')+
+        '</div>'+
+        '<div class="card-foot"><span class="card-time">'+new Date(m.createdAt).toLocaleDateString("zh-CN")+' 记录</span>'+
+          '<div class="card-actions">'+
+            (m.archived
+              ? '<button class="act-btn" data-act="restore" title="恢复"><svg class="icon icon-sm"><use href="#i-inbox"/></svg></button><button class="act-btn danger" data-act="purge" title="彻底删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>'
+              : '<button class="act-btn success" data-act="done" title="标记完成"><svg class="icon icon-sm"><use href="#i-check"/></svg></button>'+
+                '<button class="act-btn" data-act="edit" title="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>'+
+                '<button class="act-btn" data-act="snooze" title="稍后提醒"><svg class="icon icon-sm"><use href="#i-snooze"/></svg></button>'+
+                '<button class="act-btn danger" data-act="archive" title="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>'
+            )+
+          '</div></div></article>';
+    }).join("");
+    const hour=new Date().getHours();
+    $("#greetingTitle").textContent=hour<11?"早上好，先记下第一个灵感":(hour<18?"下午好，灵感还在等你":"晚上好，整理今天的想法");
+  }
+
+  /* ---------- CRUD ---------- */
+  function add(title,opt){
+    title=(title||"").trim();
+    if(!title){ toast("先写个标题吧"); return false; }
+    const m={
+      id:uid(), title, content:opt.content||"", category:(opt.category||"").trim()||"随手记",
+      priority:opt.priority||"medium", remindAt:opt.remindAt||null, repeat:opt.repeat||"none",
+      createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(),
+      completedAt:null, archived:false, notifiedAt:null
+    };
+    memos.push(m);
+    if(m.remindAt) askNotifyPermission();
+    save();
+    toast("已记下：" + title.slice(0,16));
+    return true;
+  }
+  function askNotifyPermission(){
+    if(typeof Notification!=="undefined"&&Notification.permission==="default"){
+      Notification.requestPermission().then(p=>updateNotifStatus());
+    }
+    updateNotifStatus();
+  }
+  function updateNotifStatus(){
+    let s="浏览器通知尚未开启。添加带提醒的灵感时会自动请求授权。";
+    if(typeof Notification==="undefined") s="当前浏览器不支持系统通知，应用内提醒仍可用。";
+    else if(Notification.permission==="granted") s="系统通知已开启，到点会在桌面弹出提醒。";
+    else if(Notification.permission==="denied") s="系统通知被拒绝，可在浏览器设置中重新允许。";
+    $("#notifStatus").textContent=s;
+  }
+  function find(id){ return memos.find(m=>m.id===id); }
+
+  /* ---------- Reminder ---------- */
+  function beep(){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      const ctx=new AC();
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type="sine"; o.frequency.value=880;
+      g.gain.setValueAtTime(.0001,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.18,ctx.currentTime+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.35);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime+.36);
+      setTimeout(()=>ctx.close(),500);
+    }catch(e){}
+  }
+  function notify(m){
+    if(typeof Notification!=="undefined"&&Notification.permission==="granted"){
+      try{
+        const n=new Notification("灵感提醒 · "+m.title,{body:(m.content||"该回头看看这个想法了").slice(0,120),tag:m.id,requireInteraction:true});
+        setTimeout(()=>n.close(),60000);
+      }catch(e){}
+    }
+  }
+  function flashTitle(){
+    let on=false, n=0;
+    const timer=setInterval(()=>{
+      document.title=on?baseTitle:"(提醒) "+baseTitle;
+      on=!on; n++;
+      if(n>=12||!$("#reminderOverlay").classList.contains("show")){
+        clearInterval(timer); document.title=baseTitle;
+      }
+    },800);
+  }
+  function trigger(m){
+    currentReminderId=m.id;
+    $$(".overlay").forEach(o=>{ if(o.id!=="reminderOverlay") o.classList.remove("show"); });
+    $("#rTitle").textContent=m.title;
+    $("#rContent").textContent=m.content||"这个灵感到了该跟进的时间，花一分钟看看它。";
+    $("#rTime").textContent="设定时间："+fmt(m.remindAt);
+    $("#reminderOverlay").classList.add("show");
+    beep(); notify(m); flashTitle();
+  }
+  function testReminder(){
+    trigger({id:"__test__",title:"测试提醒：弹窗正常工作",content:"这是一条测试提醒。真实灵感到点时会用同样的方式弹出这个窗口。",remindAt:new Date().toISOString()});
+  }
+  function enableNotify(){
+    if(typeof Notification==="undefined"){ toast("当前浏览器不支持系统通知"); return; }
+    if(Notification.permission==="granted"){ toast("桌面通知已开启"); updateNotifStatus(); return; }
+    Notification.requestPermission().then(p=>{
+      updateNotifStatus();
+      toast(p==="granted"?"桌面通知已开启":"未授权，应用内弹窗仍可用");
+    });
+  }
+  function checkReminders(){
+    if(remindMode==="calendar") return;
+    const now=Date.now();
+    let changed=false;
+    memos.forEach(m=>{
+      if(m.archived||m.completedAt||!m.remindAt) return;
+      const due=new Date(m.remindAt).getTime();
+      if(due>now) return;
+      const last=m.notifiedAt?new Date(m.notifiedAt).getTime():0;
+      if(now-last<60*60*1000) return;
+      m.notifiedAt=new Date().toISOString();
+      if(m.repeat&&m.repeat!=="none") m.remindAt=nextOccurrence(m.remindAt,m.repeat);
+      changed=true;
+      trigger(m);
+    });
+    if(changed) save();
+  }
+  function snooze(id,minutes){
+    const m=find(id); if(!m) return;
+    m.remindAt=new Date(Date.now()+minutes*60000).toISOString();
+    m.notifiedAt=null;
+    save();
+    toast("将在 "+minutes+" 分钟后再次提醒");
+  }
+
+  /* ---------- Export / Import ---------- */
+  function download(name,content,type){
+    const blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a"); a.href=url; a.download=name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function icsEscape(s){ return String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
+  function icsDate(iso){ return new Date(iso).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""); }
+  function buildICS(){
+    const events=memos.filter(m=>!m.archived&&!m.completedAt&&m.remindAt).map(m=>{
+      const end=new Date(new Date(m.remindAt).getTime()+15*60000).toISOString();
+      let extra="";
+      if(m.repeat==="daily") extra+="RRULE:FREQ=DAILY\r\n";
+      else if(m.repeat==="weekly") extra+="RRULE:FREQ=WEEKLY\r\n";
+      extra+="BEGIN:VALARM\r\nTRIGGER:-PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:"+icsEscape(m.title)+"\r\nEND:VALARM\r\n";
+      return "BEGIN:VEVENT\r\nUID:"+m.id+"@idea-memo\r\nDTSTAMP:"+icsDate(new Date().toISOString())+"\r\nDTSTART:"+icsDate(m.remindAt)+"\r\nDTEND:"+icsDate(end)+"\r\nSUMMARY:"+icsEscape(m.title)+"\r\nDESCRIPTION:"+icsEscape(m.content||"来自拾光备忘录的灵感提醒")+"\r\n"+extra+"END:VEVENT\r\n";
+    }).join("");
+    return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//IdeaMemo//CN\r\nCALSCALE:GREGORIAN\r\nX-WR-CALNAME:拾光备忘录提醒\r\n"+events+"END:VCALENDAR\r\n";
+  }
+  function exportICS(){
+    download("灵感提醒.ics",buildICS(),"text/calendar;charset=utf-8");
+    toast("日历文件已导出，可导入系统日历获得提醒");
+  }
+
+  /* ---------- Events ---------- */
+  $("#qAdd").addEventListener("click",()=>{
+    const ok=add($("#qTitle").value,{category:$("#qCategory").value,priority:$("#qPriority").value,remindAt:fromLocalInput($("#qRemind").value)});
+    if(ok){ $("#qTitle").value=""; $("#qRemind").value=""; }
+  });
+  $("#qTitle").addEventListener("keydown",e=>{if(e.key==="Enter") $("#qAdd").click();});
+
+  $("#newBtn").addEventListener("click",()=>{
+    editingId=null;
+    $("#editorTitle").textContent="新灵感";
+    $("#eTitle").value=""; $("#eContent").value=""; $("#eCategory").value="";
+    $("#ePriority").value="medium"; $("#eRemind").value=""; $("#eRepeat").value="none";
+    $("#editorOverlay").classList.add("show");
+    setTimeout(()=>$("#eTitle").focus(),80);
+  });
+  $("#eSave").addEventListener("click",()=>{
+    const title=$("#eTitle").value.trim();
+    if(!title){ toast("请填写标题"); return; }
+    const remindAt=fromLocalInput($("#eRemind").value);
+    if(editingId){
+      const m=find(editingId); if(!m) return;
+      Object.assign(m,{title,content:$("#eContent").value,category:$("#eCategory").value.trim()||"随手记",priority:$("#ePriority").value,remindAt,repeat:$("#eRepeat").value,updatedAt:new Date().toISOString(),notifiedAt:remindAt!==m.remindAt?null:m.notifiedAt});
+      if(remindAt) askNotifyPermission();
+      save(); toast("已保存修改");
+    }else{
+      add(title,{content:$("#eContent").value,category:$("#eCategory").value,priority:$("#ePriority").value,remindAt,repeat:$("#eRepeat").value});
+    }
+    $("#editorOverlay").classList.remove("show");
+  });
+
+  $("#grid").addEventListener("click",e=>{
+    const btn=e.target.closest("[data-act]"); if(!btn) return;
+    const card=btn.closest(".card"); if(!card) return;
+    const id=card.dataset.id, m=find(id); if(!m) return;
+    const act=btn.dataset.act;
+    if(act==="done"){ m.completedAt=m.completedAt?null:new Date().toISOString(); save(); toast(m.completedAt?"已标记完成":"已恢复为待跟进"); }
+    if(act==="archive"){ m.archived=true; save(); toast("已移入回收站"); }
+    if(act==="restore"){ m.archived=false; save(); toast("已恢复"); }
+    if(act==="purge"){ memos=memos.filter(x=>x.id!==id); save(); toast("已彻底删除"); }
+    if(act==="snooze"){ snooze(id,30); }
+    if(act==="edit"){
+      editingId=id;
+      $("#editorTitle").textContent="编辑灵感";
+      $("#eTitle").value=m.title; $("#eContent").value=m.content||""; $("#eCategory").value=m.category||"";
+      $("#ePriority").value=m.priority||"medium"; $("#eRemind").value=toLocalInput(m.remindAt); $("#eRepeat").value=m.repeat||"none";
+      $("#editorOverlay").classList.add("show");
+    }
+  });
+
+  $$(".nav-item[data-view]").forEach(b=>b.addEventListener("click",()=>{
+    $$(".nav-item[data-view]").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+    view=b.dataset.view; render();
+  }));
+  $("#categoryNav").addEventListener("click",e=>{
+    const b=e.target.closest("[data-cat]"); if(!b) return;
+    category=b.dataset.cat; render();
+  });
+  $("#filterChips").addEventListener("click",e=>{
+    const b=e.target.closest("[data-sort]"); if(!b) return;
+    $$("#filterChips .chip").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+    sort=b.dataset.sort; render();
+  });
+  $("#repeatFilter").addEventListener("change",e=>{repeatFilter=e.target.value;render();});
+  let searchTimer=null;
+  $("#searchInput").addEventListener("input",e=>{
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(()=>{query=e.target.value.trim();render();},150);
+  });
+  $("#themeBtn").addEventListener("click",()=>{
+    const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+    document.documentElement.dataset.theme=next; localStorage.setItem(THEME_KEY,next); updateThemeIcon();
+  });
+  $$("[data-close]").forEach(b=>b.addEventListener("click",()=>$("#"+b.dataset.close).classList.remove("show")));
+  $$(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o) o.classList.remove("show");}));
+
+  $("#rDone").addEventListener("click",()=>{
+    const m=find(currentReminderId); if(m) m.completedAt=new Date().toISOString();
+    $("#reminderOverlay").classList.remove("show"); save(); toast("很好，这条灵感已完成");
+  });
+  $$("[data-snooze]").forEach(b=>b.addEventListener("click",()=>{
+    const id=currentReminderId; $("#reminderOverlay").classList.remove("show"); snooze(id,Number(b.dataset.snooze));
+  }));
+
+  $("#notifyBtn").addEventListener("click",enableNotify);
+  $("#notifyBtn2").addEventListener("click",enableNotify);
+  $("#testReminderBtn").addEventListener("click",testReminder);
+  $("#testReminderBtn2").addEventListener("click",testReminder);
+  $("#settingsBtn").addEventListener("click",()=>{updateNotifStatus();$("#modeSelect").value=remindMode;$("#settingsOverlay").classList.add("show");});
+  $("#modeSelect").addEventListener("change",e=>{
+    remindMode=e.target.value;
+    localStorage.setItem(MODE_KEY,remindMode);
+    toast(remindMode==="calendar"?"已切换为仅日历提醒":(remindMode==="both"?"已开启弹窗 + 日历提醒":"已切换为仅应用弹窗"));
+  });
+  $("#bindICSBtn").addEventListener("click",bindICS);
+  $("#bindFileBtn").addEventListener("click",bindFile);
+  $("#bindFileBtn2").addEventListener("click",bindFile);
+  $("#exportBtn").addEventListener("click",()=>{download("灵感备忘录.json",JSON.stringify(memos,null,2),"application/json");toast("已导出 JSON");});
+  $("#importBtn").addEventListener("click",()=>$("#importFile").click());
+  $("#importFile").addEventListener("change",e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const data=JSON.parse(r.result);
+        if(!Array.isArray(data)) throw new Error("bad");
+        memos=data.concat(memos); save(); toast("已导入 "+data.length+" 条灵感");
+      }catch(err){ toast("文件格式不正确"); }
+      e.target.value="";
+    };
+    r.readAsText(f);
+  });
+  $("#icsBtn").addEventListener("click",exportICS);
+
+  /* ---------- Init ---------- */
+  async function init(){
+    await load();
+    render();
+    updateNotifStatus();
+    getHandle("dataFile").then(h=>{
+      fileHandle=h;
+      if(h&&$("#bindStatus")) $("#bindStatus").textContent="已绑定数据文件，改动会自动写入本地文件。";
+      syncToFile();
+    });
+    getHandle("icsFile").then(h=>{
+      icsHandle=h;
+      if(h&&$("#icsStatus")) $("#icsStatus").textContent="已绑定日历文件，到点提醒会写入系统日历文件。";
+      syncToICS();
+    });
+    checkReminders();
+    setInterval(checkReminders,15000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden) checkReminders();});
+  }
+  init();
+})();
+</script>
+</body>
+</html>

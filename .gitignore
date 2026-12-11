@@ -1,0 +1,7 @@
+# WorkBuddy internal memory / config - not part of the app
+.workbuddy/
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store

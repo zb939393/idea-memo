@@ -1,0 +1,7 @@
+# Runtime state (regenerated locally, do not upload)
+data/reminder-state.json
+
+# Local OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
