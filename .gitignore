@@ -1,6 +1,9 @@
 # WorkBuddy internal memory / config - not part of the app
 .workbuddy/
 
+# Temporary helper scripts (not part of the app)
+*.sh
+
 # OS / editor noise
 Thumbs.db
 desktop.ini
