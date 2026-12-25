@@ -1260,6 +1260,11 @@
     annColorInput.style.display="block";
     requestAnimationFrame(annApplyZoom);
   }
+  function annCancelTextEdit(){
+    annPicked=-1;
+    annHideTextInput();
+    annSetHighlight(-1);
+  }
 
   function annDrawStroke(ctx,s,glow){
     ctx.save();
@@ -1488,7 +1493,7 @@
   }
   function annSetTool(t){
     annTool=t; annHideTextInput();
-    if(t!=="move"){ annPicked=-1; $("#annTextBar").classList.remove("show"); }
+    if(t!=="move"){ annPicked=-1; annSetHighlight(-1); }
     $("#annCanvas").classList.toggle("move-mode",t==="move");
     $$("#annTools .ann-tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));
   }
@@ -1716,7 +1721,7 @@
       if(text&&text!==annStrokes[idx].text){
         annSnapshot();
         annStrokes[idx].text=text;
-        annPicked=idx; annSetHighlight(-1);
+        annPicked=-1; annSetHighlight(-1);
         toast("已修改文字内容");
       }else if(!text){ toast("文字不能为空，已保留原内容"); }
       return;
@@ -1724,7 +1729,7 @@
     if(text){
       annSnapshot();
       annStrokes.push({type:"text",color:annColor,width:annWidth,text,x:p.x,y:p.y});
-      annPicked=annStrokes.length-1; annSetHighlight(-1);
+      annPicked=-1; annSetHighlight(-1);
     }
   }
   let annComposing=false, annOpenedAt=0;
@@ -1733,7 +1738,7 @@
   annColorInput.addEventListener("keydown",e=>{
     if(e.isComposing||annComposing) return; // 中文输入法选字时的回车不提交
     if(e.key==="Enter"){ e.preventDefault(); annCommitInput(); }
-    else if(e.key==="Escape"){ e.preventDefault(); annHideTextInput(); }
+    else if(e.key==="Escape"){ e.preventDefault(); annCancelTextEdit(); }
     e.stopPropagation();
   });
   annColorInput.addEventListener("blur",()=>{
@@ -1745,7 +1750,7 @@
   $("#annTextOk").addEventListener("mousedown",e=>e.preventDefault());
   $("#annTextOk").addEventListener("click",()=>annCommitInput());
   $("#annTextCancel").addEventListener("mousedown",e=>e.preventDefault());
-  $("#annTextCancel").addEventListener("click",()=>annHideTextInput());
+  $("#annTextCancel").addEventListener("click",annCancelTextEdit);
   document.addEventListener("keydown",e=>{
     if(!$("#annotateOverlay").classList.contains("show")) return;
     if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.tagName==="SELECT")) return;
