@@ -333,8 +333,7 @@
   .ann-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:var(--surface-2);padding:12px}
   .ann-stage.big{align-items:flex-start;justify-content:flex-start}
   .ann-canvas-wrap{position:relative;display:inline-block;flex-shrink:0;line-height:0;box-shadow:0 4px 22px rgba(0,0,0,.16);border-radius:4px;overflow:hidden}
-  #annCanvas{display:block;max-width:100%;max-height:calc(94vh - 190px);cursor:crosshair;touch-action:none}
-  .ann-stage.big #annCanvas{max-width:none;max-height:none}
+  #annCanvas{display:block;cursor:crosshair;touch-action:none}
   .ann-text-input{position:absolute;line-height:1.4;font-size:14px;padding:4px 8px;border:2px solid #ff3b30;border-radius:6px;background:rgba(255,255,255,.96);color:#111;outline:none;z-index:3;min-width:130px}
   .ann-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
   .ann-foot .img-tools{gap:8px}
@@ -583,6 +582,11 @@
         <span class="img-hint">在图上画箭头、圈重点、写文字，保存后同步到交易记录</span>
       </div>
       <div class="img-tools">
+        <button class="mini-btn" id="annFitBtn" title="适应窗口 (0)">适应</button>
+        <button class="mini-btn" id="annActualBtn" title="原始尺寸 (1)">100%</button>
+        <button class="mini-btn" id="annZoomOut" title="缩小 (-)">−</button>
+        <span class="img-zoom-label" id="annZoomLabel"></span>
+        <button class="mini-btn" id="annZoomIn" title="放大 (+)">＋</button>
         <button class="icon-btn" data-close="annotateOverlay" title="关闭"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
       </div>
     </div>
@@ -1237,6 +1241,36 @@
     annTool=t; annCommitText=null; annColorInput.style.display="none";
     $$("#annTools .ann-tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));
   }
+  let annZoom=1; // 相对「适应窗口」的倍率，1 = 完整显示
+  function annFitInfo(){
+    const stage=$("#annStage");
+    const nw=annBaseImg?annBaseImg.naturalWidth:(annCanvas.width||1);
+    const nh=annBaseImg?annBaseImg.naturalHeight:(annCanvas.height||1);
+    const availW=Math.max(1,stage.clientWidth-28);
+    const availH=Math.max(1,stage.clientHeight-28);
+    const scale=Math.min(availW/nw,availH/nh,1);
+    return {w:Math.max(1,Math.round(nw*scale)),scale:scale};
+  }
+  function annApplyZoom(){
+    if(!annBaseImg) return;
+    const f=annFitInfo();
+    const w=Math.max(1,Math.round(f.w*annZoom));
+    annCanvas.style.width=w+"px";
+    annCanvas.style.height="auto";
+    $("#annStage").className="ann-stage"+(w>f.w+1?" big":"");
+    $("#annZoomLabel").textContent=Math.round(w/annBaseImg.naturalWidth*100)+"%";
+  }
+  function annResetZoom(){ annZoom=1; annApplyZoom(); }
+  function annZoomIn(){ annZoom=Math.min(annZoom*1.25,12); annApplyZoom(); }
+  function annZoomOut(){ annZoom=Math.max(annZoom/1.25,0.1); annApplyZoom(); }
+  function annZoomActual(){ const f=annFitInfo(); if(f.scale>0){ annZoom=1/f.scale; annApplyZoom(); } }
+  $("#annFitBtn").addEventListener("click",annResetZoom);
+  $("#annActualBtn").addEventListener("click",annZoomActual);
+  $("#annZoomIn").addEventListener("click",annZoomIn);
+  $("#annZoomOut").addEventListener("click",annZoomOut);
+  window.addEventListener("resize",()=>{
+    if($("#annotateOverlay").classList.contains("show")) annApplyZoom();
+  });
   function annOpen(src,caption,ctx){
     annCtxInfo=ctx||imgCtx;
     annStrokes=[]; annRedoStack=[]; annCurrent=null; annDrawing=false;
@@ -1250,8 +1284,10 @@
       annBaseImg=img;
       annCanvas.width=img.naturalWidth; annCanvas.height=img.naturalHeight;
       annCanvas.style.width=""; annCanvas.style.height="";
-      $("#annStage").className="ann-stage";
+      annZoom=1;
+      annApplyZoom();
       annRedraw();
+      requestAnimationFrame(annApplyZoom);
     };
     img.onerror=()=>{ $("#annInfo").textContent="图片加载失败"; toast("图片加载失败"); };
     img.src=src+(src.indexOf("?")<0?"?":"&")+"v="+Date.now();
@@ -1326,8 +1362,8 @@
       const p=annPoint(e);
       const r=annCanvas.getBoundingClientRect();
       annColorInput.style.display="block";
-      annColorInput.style.left=(e.clientX-r.left)+"px";
-      annColorInput.style.top=(e.clientY-r.top)+"px";
+      annColorInput.style.left=Math.max(0,Math.min(e.clientX-r.left,r.width-140))+"px";
+      annColorInput.style.top=Math.max(0,Math.min(e.clientY-r.top,r.height-40))+"px";
       annColorInput.style.borderColor=annColor;
       annColorInput.value="";
       annColorInput.focus();
@@ -1378,6 +1414,10 @@
     if(e.key==="Escape"){ $("#annotateOverlay").classList.remove("show"); return; }
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){ e.preventDefault(); if(e.shiftKey) $("#annRedo").click(); else $("#annUndo").click(); }
     else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){ e.preventDefault(); $("#annRedo").click(); }
+    else if(e.key==="-"||e.key==="_"||e.key==="Minus"){ e.preventDefault(); annZoomOut(); }
+    else if(e.key==="+"||e.key==="="||e.key==="Add"){ e.preventDefault(); annZoomIn(); }
+    else if(e.key==="0"){ e.preventDefault(); annResetZoom(); }
+    else if(e.key==="1"){ e.preventDefault(); annZoomActual(); }
   });
 
   /* ---------- Reminder ---------- */
