@@ -335,8 +335,11 @@
   .ann-list{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);max-height:76px;overflow:auto;flex-shrink:0}
   .ann-item{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 5px 3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
   .ann-item b{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
-  .ann-item .ann-del{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 3px;border-radius:4px}
+  .ann-item .ann-del,.ann-item .ann-move{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 3px;border-radius:4px}
   .ann-item .ann-del:hover{color:var(--danger);background:color-mix(in srgb,var(--danger) 16%,transparent)}
+  .ann-item .ann-move:hover{color:var(--accent-deep);background:var(--accent-soft)}
+  #annCanvas.move-mode{cursor:grab}
+  #annCanvas.move-mode.dragging{cursor:grabbing}
   .ann-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:var(--surface-2);padding:12px}
   .ann-stage.big{align-items:flex-start;justify-content:flex-start}
   .ann-canvas-wrap{position:relative;display:inline-block;flex-shrink:0;line-height:0;box-shadow:0 4px 22px rgba(0,0,0,.16);border-radius:4px;overflow:hidden}
@@ -607,6 +610,7 @@
         <button class="ann-tool" data-tool="line">╱ 直线</button>
         <button class="ann-tool" data-tool="text">T 文字</button>
         <button class="ann-tool" data-tool="highlight">▨ 高亮</button>
+        <button class="ann-tool" data-tool="move">✥ 移动</button>
       </div>
       <div class="ann-group" id="annColors">
         <button class="ann-color active" data-color="#ff3b30" style="background:#ff3b30" title="红"></button>
@@ -1206,7 +1210,7 @@
   });
 
   /* ---------- Annotation editor ---------- */
-  let annCanvas=null, annCtx=null, annBaseImg=null, annStrokes=[], annRedoStack=[];
+  let annCanvas=null, annCtx=null, annBaseImg=null, annStrokes=[];
   let annTool="arrow", annColor="#ff3b30", annWidth=4, annCurrent=null, annDrawing=false;
   let annCommitText=null, annCtxInfo=null;
   const annColorInput=$("#annTextInput");
@@ -1258,7 +1262,14 @@
     }
     ctx.restore();
   }
-  let annHighlight=-1, annFlashRaf=0, annListKey="";
+  let annHighlight=-1, annFlashRaf=0, annListKey="", annPicked=-1, annDrag=null;
+  let annHistory=[], annFuture=[];
+  const annSerialize=()=>JSON.stringify(annStrokes);
+  function annSnapshot(){
+    annHistory.push(annSerialize());
+    if(annHistory.length>60) annHistory.shift();
+    annFuture=[];
+  }
   function annSetHighlight(i){
     annHighlight=i;
     if(annFlashRaf){ cancelAnimationFrame(annFlashRaf); annFlashRaf=0; }
@@ -1291,7 +1302,7 @@
     annListKey=key;
     if(!annStrokes.length){ box.innerHTML='<span class="img-hint">尚未添加注解 · 添加后可在下方逐条删除</span>'; return; }
     box.innerHTML=annStrokes.map((s,i)=>
-      '<span class="ann-item" data-ann-item="'+i+'"><b>'+(i+1)+'</b> '+esc(annDesc(s))+'<button class="ann-del" data-ann-del="'+i+'" title="删除这条注解">×</button></span>').join("");
+      '<span class="ann-item" data-ann-item="'+i+'"><b>'+(i+1)+'</b> '+esc(annDesc(s))+'<button class="ann-move" data-ann-move="'+i+'" title="移动这条注解">✥</button><button class="ann-del" data-ann-del="'+i+'" title="删除这条注解">×</button></span>').join("");
   }
   $("#annList").addEventListener("mouseover",e=>{
     const t=e.target.closest("[data-ann-item]");
@@ -1299,15 +1310,23 @@
     const i=Number(t.dataset.annItem);
     if(i!==annHighlight) annSetHighlight(i);
   });
-  $("#annList").addEventListener("mouseleave",()=>{ if(annHighlight!==-1) annSetHighlight(-1); });
+  $("#annList").addEventListener("mouseleave",()=>{ if(annHighlight!==-1) annSetHighlight(annPicked>=0?annPicked:-1); });
   $("#annList").addEventListener("click",e=>{
+    const mv=e.target.closest("[data-ann-move]");
+    if(mv){
+      const i=Number(mv.dataset.annMove);
+      if(i<0||i>=annStrokes.length) return;
+      annPicked=i; annSetTool("move"); annSetHighlight(i);
+      toast("在图上按住拖动高亮的「"+(i+1)+"」");
+      return;
+    }
     const b=e.target.closest("[data-ann-del]");
     if(!b) return;
     const i=Number(b.dataset.annDel);
     if(i<0||i>=annStrokes.length) return;
+    annSnapshot();
     annStrokes.splice(i,1);
-    annRedoStack=[];
-    annHighlight=-1;
+    annPicked=-1; annHighlight=-1;
     annRedraw();
     toast("已删除第 "+(i+1)+" 条注解");
   });
@@ -1315,8 +1334,45 @@
     const r=annCanvas.getBoundingClientRect();
     return {x:(e.clientX-r.left)*annCanvas.width/r.width, y:(e.clientY-r.top)*annCanvas.height/r.height};
   }
+  function annSegDist(p,a,b){
+    const dx=b.x-a.x, dy=b.y-a.y, len2=dx*dx+dy*dy;
+    if(!len2) return Math.hypot(p.x-a.x,p.y-a.y);
+    const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len2));
+    return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));
+  }
+  function annHitTest(p){
+    const r=annCanvas.getBoundingClientRect();
+    const tol=Math.max(16,18*(annCanvas.width/Math.max(1,r.width)));
+    let best=-1, bestD=tol;
+    annStrokes.forEach((s,i)=>{
+      let d=Infinity;
+      const pts=s.points||[];
+      if(s.type==="pen"||s.type==="highlight"){
+        if(pts.length===1) d=Math.hypot(p.x-pts[0].x,p.y-pts[0].y);
+        for(let k=1;k<pts.length;k++) d=Math.min(d,annSegDist(p,pts[k-1],pts[k]));
+      }else if(s.type==="line"||s.type==="arrow"){
+        if(pts.length>=2) d=annSegDist(p,pts[0],pts[pts.length-1]);
+      }else if(s.type==="rect"&&pts.length>=2){
+        const a=pts[0], b=pts[pts.length-1];
+        const x1=Math.min(a.x,b.x), x2=Math.max(a.x,b.x), y1=Math.min(a.y,b.y), y2=Math.max(a.y,b.y);
+        d=Math.min(annSegDist(p,{x:x1,y:y1},{x:x2,y:y1}),annSegDist(p,{x:x2,y:y1},{x:x2,y:y2}),
+          annSegDist(p,{x:x2,y:y2},{x:x1,y:y2}),annSegDist(p,{x:x1,y:y2},{x:x1,y:y1}));
+      }else if(s.type==="ellipse"&&pts.length>=2){
+        const a=pts[0], b=pts[pts.length-1];
+        const rx=Math.max(1,Math.abs(b.x-a.x)/2), ry=Math.max(1,Math.abs(b.y-a.y)/2);
+        d=Math.abs(Math.hypot((p.x-(a.x+b.x)/2)/rx,(p.y-(a.y+b.y)/2)/ry)-1)*Math.min(rx,ry);
+      }else if(s.type==="text"){
+        const fs=Math.max(16,s.width*5), w=Math.max(60,(s.text||"").length*fs*0.9);
+        if(p.x>=s.x-tol&&p.x<=s.x+w+tol&&p.y>=s.y-fs-tol&&p.y<=s.y+tol) d=0;
+      }
+      if(d<bestD){ bestD=d; best=i; }
+    });
+    return best;
+  }
   function annSetTool(t){
     annTool=t; annCommitText=null; annColorInput.style.display="none";
+    if(t!=="move") annPicked=-1;
+    $("#annCanvas").classList.toggle("move-mode",t==="move");
     $$("#annTools .ann-tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));
   }
   let annZoom=1; // 相对「适应窗口」的倍率，1 = 完整显示
@@ -1351,7 +1407,8 @@
   });
   function annOpen(src,caption,ctx){
     annCtxInfo=ctx||imgCtx;
-    annStrokes=[]; annRedoStack=[]; annCurrent=null; annDrawing=false;
+    annStrokes=[]; annHistory=[]; annFuture=[]; annCurrent=null; annDrawing=false;
+    annPicked=-1; annDrag=null; annHighlight=-1; annSetHighlight(-1);
     annSetTool("arrow");
     $("#imageOverlay").classList.remove("show");
     $("#annotateOverlay").classList.add("show");
@@ -1417,16 +1474,20 @@
   }));
   $("#annWidth").addEventListener("change",e=>{ annWidth=Number(e.target.value)||4; });
   $("#annUndo").addEventListener("click",()=>{
-    if(!annStrokes.length) return;
-    annRedoStack.push(annStrokes.pop()); annRedraw();
+    if(!annHistory.length) return;
+    annFuture.push(annSerialize());
+    annStrokes=JSON.parse(annHistory.pop());
+    annPicked=-1; annHighlight=-1; annRedraw();
   });
   $("#annRedo").addEventListener("click",()=>{
-    if(!annRedoStack.length) return;
-    annStrokes.push(annRedoStack.pop()); annRedraw();
+    if(!annFuture.length) return;
+    annHistory.push(annSerialize());
+    annStrokes=JSON.parse(annFuture.pop());
+    annPicked=-1; annHighlight=-1; annRedraw();
   });
   $("#annClear").addEventListener("click",()=>{
     if(!annStrokes.length) return;
-    annRedoStack=annRedoStack.concat(annStrokes); annStrokes=[]; annRedraw();
+    annSnapshot(); annStrokes=[]; annPicked=-1; annHighlight=-1; annRedraw();
   });
   $("#imgAnnotateBtn").addEventListener("click",()=>{
     const src=$("#imgFull").getAttribute("src");
@@ -1473,12 +1534,33 @@
       setTimeout(()=>{ if(annCommitText && document.activeElement!==annColorInput) annColorInput.focus(); },0);
       return;
     }
+    if(annTool==="move"){
+      e.preventDefault();
+      const p=annPoint(e);
+      const idx=(annPicked>=0&&annPicked<annStrokes.length)?annPicked:annHitTest(p);
+      if(idx<0){ toast("没点中注解，可点清单里的 ✥ 再拖动"); return; }
+      annCanvas.setPointerCapture(e.pointerId);
+      annDrag={index:idx,last:p,before:annSerialize(),moved:false};
+      $("#annCanvas").classList.add("dragging");
+      annSetHighlight(idx);
+      return;
+    }
     annCanvas.setPointerCapture(e.pointerId);
     annDrawing=true;
     annCurrent={type:annTool,color:annColor,width:annWidth,points:[annPoint(e)]};
     annRedraw();
   });
   annCanvas.addEventListener("pointermove",e=>{
+    if(annDrag){
+      const p=annPoint(e), dx=p.x-annDrag.last.x, dy=p.y-annDrag.last.y;
+      const s=annStrokes[annDrag.index];
+      if(!s) return;
+      if(s.points) s.points.forEach(q=>{ q.x+=dx; q.y+=dy; });
+      else { s.x+=dx; s.y+=dy; }
+      annDrag.last=p; annDrag.moved=true;
+      annRedraw();
+      return;
+    }
     if(!annDrawing||!annCurrent) return;
     const p=annPoint(e);
     if(annCurrent.type==="pen"||annCurrent.type==="highlight") annCurrent.points.push(p);
@@ -1486,11 +1568,18 @@
     annRedraw();
   });
   function annFinish(){
+    if(annDrag){
+      const d=annDrag; annDrag=null;
+      $("#annCanvas").classList.remove("dragging");
+      if(d.moved){ annHistory.push(d.before); if(annHistory.length>60) annHistory.shift(); annFuture=[]; }
+      annPicked=-1; annSetHighlight(-1);
+      return;
+    }
     if(!annDrawing||!annCurrent) return;
     annDrawing=false;
     const pts=annCurrent.points||[];
     const tiny=(pts.length<2)||(Math.abs(pts[pts.length-1].x-pts[0].x)<3&&Math.abs(pts[pts.length-1].y-pts[0].y)<3);
-    if(!tiny){ annStrokes.push(annCurrent); annRedoStack=[]; }
+    if(!tiny){ annSnapshot(); annStrokes.push(annCurrent); }
     annCurrent=null; annRedraw();
   }
   annCanvas.addEventListener("pointerup",annFinish);
@@ -1501,8 +1590,9 @@
     const p=annCommitText; annCommitText=null;
     annColorInput.style.display="none";
     if(text){
+      annSnapshot();
       annStrokes.push({type:"text",color:annColor,width:annWidth,text,x:p.x,y:p.y});
-      annRedoStack=[]; annRedraw();
+      annRedraw();
     }
   }
   let annComposing=false, annOpenedAt=0;
