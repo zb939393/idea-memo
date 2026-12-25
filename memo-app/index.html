@@ -267,6 +267,8 @@
   .shot-thumbs{display:flex;gap:9px;flex-wrap:wrap;min-height:58px}
   .shot-thumb{position:relative;width:96px;height:64px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:var(--surface);cursor:zoom-in}
   .shot-thumb img{width:100%;height:100%;object-fit:contain;display:block;background:var(--surface-2)}
+  .shot-thumb.flash{animation:shotFlash .55s ease-in-out infinite;z-index:2}
+  @keyframes shotFlash{0%,100%{box-shadow:0 0 0 0 rgba(255,196,0,0);filter:none}50%{box-shadow:0 0 0 3px rgba(255,196,0,.95),0 0 18px 4px rgba(255,196,0,.55);filter:brightness(1.18)}}
   .shot-cap{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .shot-remove{position:absolute;right:2px;top:2px;width:17px;height:17px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;line-height:16px;text-align:center;cursor:pointer}
   .shot-empty{font-size:11px;color:var(--muted);align-self:center}
@@ -1070,7 +1072,7 @@
     const box=$("#shotThumbs");
     if(!tradeScreenshots.length){ box.innerHTML='<span class="shot-empty">还没有截图，点上方按钮截取盘面</span>'; return; }
     box.innerHTML=tradeScreenshots.map((s,i)=>
-      '<div class="shot-thumb"><img src="'+esc(s.url)+'" alt="截图'+i+'" data-viewshot="'+i+'"><span class="shot-cap">'+esc(s.source||"截图")+'</span><button class="shot-remove" data-rmshot="'+i+'" title="移除">×</button></div>').join("");
+      '<div class="shot-thumb" data-shot-index="'+i+'"><img src="'+esc(s.url)+'" alt="截图'+i+'" data-viewshot="'+i+'"><span class="shot-cap">'+esc(s.source||"截图")+'</span><button class="shot-remove" data-rmshot="'+i+'" title="移除">×</button></div>').join("");
   }
   async function loadWindows(sel){
     sel=sel||$("#windowSelect");
@@ -1089,7 +1091,7 @@
     const box=$("#fbShotThumbs");
     if(!feedbackScreenshots.length){ box.innerHTML='<span class="shot-empty">还没有反馈截图，可截图佐证判断</span>'; return; }
     box.innerHTML=feedbackScreenshots.map((s,i)=>
-      '<div class="shot-thumb"><img src="'+esc(s.url)+'" alt="反馈截图'+i+'" data-fbview="'+i+'"><span class="shot-cap">'+esc(s.source||"反馈截图")+'</span><button class="shot-remove" data-fbrm="'+i+'" title="移除">×</button></div>').join("");
+      '<div class="shot-thumb" data-shot-index="'+i+'"><img src="'+esc(s.url)+'" alt="反馈截图'+i+'" data-fbview="'+i+'"><span class="shot-cap">'+esc(s.source||"反馈截图")+'</span><button class="shot-remove" data-fbrm="'+i+'" title="移除">×</button></div>').join("");
   }
   async function doCapture(payload,target){
     if(!apiReady){ toast("请先运行「启动备忘录.bat」开启本地服务"); return; }
@@ -1115,6 +1117,21 @@
     arr.splice(i,1);
     if(target==="feedback"){ fbTouched=true; renderFeedbackShots(); } else renderShots();
   }
+  function bindThumbFlash(boxId,attr){
+    const box=$("#"+boxId);
+    if(!box) return;
+    const clear=()=>box.querySelectorAll(".shot-thumb.flash").forEach(x=>x.classList.remove("flash"));
+    box.addEventListener("mouseover",e=>{
+      clear();
+      const rm=e.target.closest("["+attr+"]");
+      if(!rm) return;
+      const th=rm.closest(".shot-thumb");
+      if(th) th.classList.add("flash");
+    });
+    box.addEventListener("mouseleave",clear);
+  }
+  bindThumbFlash("shotThumbs","data-rmshot");
+  bindThumbFlash("fbShotThumbs","data-fbrm");
   function discardNewShots(arr,initial){
     for(let i=initial;i<arr.length;i++){
       const s=arr[i];
@@ -1194,12 +1211,20 @@
   let annCommitText=null, annCtxInfo=null;
   const annColorInput=$("#annTextInput");
 
-  function annDrawStroke(ctx,s){
+  function annDrawStroke(ctx,s,glow){
     ctx.save();
-    ctx.strokeStyle=s.color; ctx.fillStyle=s.color;
-    ctx.lineWidth=s.width*(s.type==="highlight"?5:1);
+    if(glow){
+      const pulse=0.5+0.5*Math.sin(performance.now()/150);
+      ctx.globalAlpha=0.3+0.7*pulse;
+      ctx.strokeStyle="#ffe14d"; ctx.fillStyle="#ffe14d";
+      ctx.lineWidth=(s.width||4)*7;
+      ctx.shadowColor="#ffb300"; ctx.shadowBlur=16+18*pulse;
+    }else{
+      ctx.strokeStyle=s.color; ctx.fillStyle=s.color;
+      ctx.lineWidth=s.width*(s.type==="highlight"?5:1);
+    }
     ctx.lineCap="round"; ctx.lineJoin="round";
-    if(s.type==="highlight") ctx.globalAlpha=0.32;
+    if(!glow&&s.type==="highlight") ctx.globalAlpha=0.32;
     const pts=s.points||[];
     if(s.type==="pen"||s.type==="highlight"){
       if(pts.length){
@@ -1227,17 +1252,29 @@
       const a=pts[0], b=pts[pts.length-1];
       ctx.beginPath(); ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.max(1,Math.abs(b.x-a.x)/2),Math.max(1,Math.abs(b.y-a.y)/2),0,0,Math.PI*2); ctx.stroke();
     }else if(s.type==="text"){
-      ctx.font="bold "+Math.max(16,s.width*5)+'px "Microsoft YaHei",sans-serif';
-      ctx.shadowColor="rgba(0,0,0,.5)"; ctx.shadowBlur=4;
+      ctx.font="bold "+(Math.max(16,s.width*5)+(glow?4:0))+'px "Microsoft YaHei",sans-serif';
+      if(!glow){ ctx.shadowColor="rgba(0,0,0,.5)"; ctx.shadowBlur=4; }
       ctx.fillText(s.text,s.x,s.y);
     }
     ctx.restore();
+  }
+  let annHighlight=-1, annFlashRaf=0, annListKey="";
+  function annSetHighlight(i){
+    annHighlight=i;
+    if(annFlashRaf){ cancelAnimationFrame(annFlashRaf); annFlashRaf=0; }
+    if(i>=0){
+      const loop=()=>{ annRedraw(); annFlashRaf=requestAnimationFrame(loop); };
+      loop();
+    }else annRedraw();
   }
   function annRedraw(){
     if(!annCanvas||!annCtx) return;
     annCtx.clearRect(0,0,annCanvas.width,annCanvas.height);
     if(annBaseImg) annCtx.drawImage(annBaseImg,0,0,annCanvas.width,annCanvas.height);
-    annStrokes.forEach(s=>annDrawStroke(annCtx,s));
+    annStrokes.forEach((s,i)=>{
+      if(i===annHighlight) annDrawStroke(annCtx,s,true);
+      annDrawStroke(annCtx,s);
+    });
     if(annCurrent) annDrawStroke(annCtx,annCurrent);
     $("#annInfo").textContent=annStrokes.length?(annStrokes.length+" 处注解"):"尚未添加注解";
     annRenderList();
@@ -1249,10 +1286,20 @@
   function annRenderList(){
     const box=$("#annList");
     if(!box) return;
+    const key=annStrokes.map(s=>s.type+":"+(s.text||"")+":"+(s.points?s.points.length:0)).join("|");
+    if(key===annListKey) return;
+    annListKey=key;
     if(!annStrokes.length){ box.innerHTML='<span class="img-hint">尚未添加注解 · 添加后可在下方逐条删除</span>'; return; }
     box.innerHTML=annStrokes.map((s,i)=>
-      '<span class="ann-item"><b>'+(i+1)+'</b> '+esc(annDesc(s))+'<button class="ann-del" data-ann-del="'+i+'" title="删除这条注解">×</button></span>').join("");
+      '<span class="ann-item" data-ann-item="'+i+'"><b>'+(i+1)+'</b> '+esc(annDesc(s))+'<button class="ann-del" data-ann-del="'+i+'" title="删除这条注解">×</button></span>').join("");
   }
+  $("#annList").addEventListener("mouseover",e=>{
+    const t=e.target.closest("[data-ann-item]");
+    if(!t) return;
+    const i=Number(t.dataset.annItem);
+    if(i!==annHighlight) annSetHighlight(i);
+  });
+  $("#annList").addEventListener("mouseleave",()=>{ if(annHighlight!==-1) annSetHighlight(-1); });
   $("#annList").addEventListener("click",e=>{
     const b=e.target.closest("[data-ann-del]");
     if(!b) return;
@@ -1260,6 +1307,7 @@
     if(i<0||i>=annStrokes.length) return;
     annStrokes.splice(i,1);
     annRedoStack=[];
+    annHighlight=-1;
     annRedraw();
     toast("已删除第 "+(i+1)+" 条注解");
   });
@@ -1356,6 +1404,7 @@
         else renderShotThumbs();
         toast("已另存为带注解的副本，原图保留");
       }
+      annSetHighlight(-1);
       $("#annotateOverlay").classList.remove("show");
     }catch(err){ toast("保存失败："+err.message); }
   }
@@ -1474,7 +1523,7 @@
   document.addEventListener("keydown",e=>{
     if(!$("#annotateOverlay").classList.contains("show")) return;
     if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.tagName==="SELECT")) return;
-    if(e.key==="Escape"){ $("#annotateOverlay").classList.remove("show"); return; }
+    if(e.key==="Escape"){ annSetHighlight(-1); $("#annotateOverlay").classList.remove("show"); return; }
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){ e.preventDefault(); if(e.shiftKey) $("#annRedo").click(); else $("#annUndo").click(); }
     else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){ e.preventDefault(); $("#annRedo").click(); }
     else if(e.key==="-"||e.key==="_"||e.key==="Minus"){ e.preventDefault(); annZoomOut(); }
@@ -1862,6 +1911,7 @@
   });
   $$("[data-close]").forEach(b=>b.addEventListener("click",()=>{
     if(b.dataset.close==="tradeOverlay"){ discardNewShots(tradeScreenshots,shotInitialCount); discardNewShots(feedbackScreenshots,fbInitialCount); }
+    if(b.dataset.close==="annotateOverlay") annSetHighlight(-1);
     $("#"+b.dataset.close).classList.remove("show");
   }));
   $$(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o){ if(o.id==="tradeOverlay"){ discardNewShots(tradeScreenshots,shotInitialCount); discardNewShots(feedbackScreenshots,fbInitialCount); } o.classList.remove("show"); }}));
