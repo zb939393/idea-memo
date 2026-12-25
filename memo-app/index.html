@@ -1359,15 +1359,18 @@
   annCanvas.addEventListener("pointerdown",e=>{
     if(!annBaseImg) return;
     if(annTool==="text"){
+      e.preventDefault(); // 阻止 pointerdown 默认行为把焦点从输入框移走
       const p=annPoint(e);
       const r=annCanvas.getBoundingClientRect();
+      annCommitText=p;
+      annOpenedAt=Date.now();
       annColorInput.style.display="block";
       annColorInput.style.left=Math.max(0,Math.min(e.clientX-r.left,r.width-140))+"px";
       annColorInput.style.top=Math.max(0,Math.min(e.clientY-r.top,r.height-40))+"px";
       annColorInput.style.borderColor=annColor;
       annColorInput.value="";
       annColorInput.focus();
-      annCommitText=p;
+      setTimeout(()=>{ if(annCommitText && document.activeElement!==annColorInput) annColorInput.focus(); },0);
       return;
     }
     annCanvas.setPointerCapture(e.pointerId);
@@ -1402,12 +1405,21 @@
       annRedoStack=[]; annRedraw();
     }
   }
+  let annComposing=false, annOpenedAt=0;
+  annColorInput.addEventListener("compositionstart",()=>{ annComposing=true; });
+  annColorInput.addEventListener("compositionend",()=>{ annComposing=false; });
   annColorInput.addEventListener("keydown",e=>{
+    if(e.isComposing||annComposing) return; // 中文输入法选字时的回车不提交
     if(e.key==="Enter"){ e.preventDefault(); annCommitInput(); }
     else if(e.key==="Escape"){ e.preventDefault(); annCommitText=null; annColorInput.style.display="none"; }
     e.stopPropagation();
   });
-  annColorInput.addEventListener("blur",annCommitInput);
+  annColorInput.addEventListener("blur",()=>{
+    if(annCommitText && Date.now()-annOpenedAt<300 && (!document.activeElement || document.activeElement===document.body || document.activeElement===annCanvas)){
+      annColorInput.focus(); return;
+    }
+    annCommitInput();
+  });
   document.addEventListener("keydown",e=>{
     if(!$("#annotateOverlay").classList.contains("show")) return;
     if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.tagName==="SELECT")) return;
