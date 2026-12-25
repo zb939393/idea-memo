@@ -242,6 +242,102 @@
   .modal-grid .full{grid-column:1/-1}
   .notice{background:var(--teal-soft);color:var(--teal);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6}
   .notice.warn{background:var(--warn-soft);color:var(--warn)}
+  .data-io{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .data-io-head{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text)}
+  .data-io-desc{font-size:11px;line-height:1.6;color:var(--muted);margin:7px 0 0}
+  .io-preview{margin-top:12px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
+  .io-preview-head{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px}
+  .io-preview-info{font-size:12px;line-height:1.8;color:var(--muted)}
+  .io-preview-info b{color:var(--teal);font-variant-numeric:tabular-nums}
+  .io-preview-actions{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}
+  .io-radio{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text);cursor:pointer}
+  .io-radio input{accent-color:var(--teal);cursor:pointer}
+
+  /* 交易备忘录 */
+  .primary-btn.trade{background:var(--teal);box-shadow:0 6px 16px rgba(63,103,98,.25)}
+  .primary-btn.trade:hover{background:#31544f}
+  .modal-wide{max-width:680px}
+  .mini-btn.primary-mini{background:var(--teal);border-color:var(--teal);color:#fff}
+  .mini-btn.primary-mini:hover{background:#31544f;border-color:#31544f;color:#fff}
+  .capture-block{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px}
+  .capture-block .capture-head{margin-bottom:11px}
+  .shot-status{margin-left:auto;font-size:11px;color:var(--accent-deep)}
+  .shot-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:11px}
+  .shot-bar select{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:12px;outline:none;max-width:260px;color:var(--text)}
+  .shot-thumbs{display:flex;gap:9px;flex-wrap:wrap;min-height:58px}
+  .shot-thumb{position:relative;width:96px;height:64px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:var(--surface);cursor:zoom-in}
+  .shot-thumb img{width:100%;height:100%;object-fit:contain;display:block;background:var(--surface-2)}
+  .shot-cap{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shot-remove{position:absolute;right:2px;top:2px;width:17px;height:17px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;line-height:16px;text-align:center;cursor:pointer}
+  .shot-empty{font-size:11px;color:var(--muted);align-self:center}
+  .dir-badge{font-size:10.5px;padding:3px 8px;border-radius:6px;font-weight:600}
+  .dir-long{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+  .dir-short{background:var(--teal-soft);color:var(--teal)}
+  .dir-wait{background:var(--surface-3);color:var(--muted)}
+  .trade-prices{font-size:11.5px;color:var(--muted);margin-bottom:11px;line-height:1.6}
+  .card-shot{position:relative;width:100%;height:150px;border-radius:10px;overflow:hidden;margin-bottom:11px;border:1px solid var(--line);cursor:zoom-in;background:var(--surface-2)}
+  .card-shot img{width:100%;height:100%;object-fit:contain;display:block}
+  .card-shot .shot-more{position:absolute;right:7px;bottom:7px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:2px 7px;border-radius:20px}
+  .reminder-shot{margin:12px 0 0;border-radius:10px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in}
+  .reminder-shot img{width:100%;max-height:200px;object-fit:contain;display:block;background:var(--surface-2)}
+  .verdict-bar{display:flex;gap:8px;margin-bottom:4px}
+  .verdict-btn{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);color:var(--muted);font-size:13px;cursor:pointer;transition:.18s}
+  .verdict-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .verdict-btn.active.good{background:var(--teal-soft);border-color:var(--teal);color:var(--teal);font-weight:600}
+  .verdict-btn.active.bad{background:color-mix(in srgb,var(--danger) 14%,transparent);border-color:var(--danger);color:var(--danger);font-weight:600}
+  .eval-bar{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+  .eval-btn{border:1px solid var(--line);border-radius:9px;padding:8px 6px;background:var(--surface);color:var(--muted);font-size:12px;cursor:pointer;transition:.18s}
+  .eval-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .eval-btn.active.classic-success{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);font-weight:600}
+  .eval-btn.active.normal-success{background:var(--teal-soft);border-color:var(--teal);color:var(--teal);font-weight:600}
+  .eval-btn.active.classic-failure{background:color-mix(in srgb,var(--danger) 24%,var(--surface));border-color:var(--danger);color:var(--danger);font-weight:600}
+  .eval-btn.active.normal-failure{background:color-mix(in srgb,var(--danger) 14%,transparent);border-color:var(--danger);color:var(--danger);font-weight:600}
+  .fb-eval{font-size:10.5px;padding:3px 8px;border-radius:6px;font-weight:600}
+  .fb-eval.classic-success{background:var(--warn-soft);color:var(--warn)}
+  .fb-eval.normal-success{background:var(--teal-soft);color:var(--teal)}
+  .fb-eval.classic-failure{background:color-mix(in srgb,var(--danger) 24%,var(--surface));color:var(--danger)}
+  .fb-eval.normal-failure{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+  .fb-badge{font-size:10.5px;padding:3px 8px;border-radius:6px;font-weight:600}
+  .fb-good{background:var(--teal-soft);color:var(--teal)}
+  .fb-bad{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+  .fb-content{font-size:12px;line-height:1.65;color:var(--text);white-space:pre-wrap;margin:8px 0 0}
+  .fb-shots{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .fb-shot{width:72px;height:50px;border-radius:7px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in;background:var(--surface-2)}
+  .fb-shot img{width:100%;height:100%;object-fit:contain;display:block}
+  .fb-time{font-size:10.5px;color:var(--muted);margin-top:6px}
+  .img-viewer{width:min(1200px,96vw);height:min(92vh,980px);max-height:92vh;background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.35);display:flex;flex-direction:column}
+  .img-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);flex-shrink:0}
+  .img-title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+  .img-tools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .img-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:var(--surface-2);padding:10px}
+  .img-stage.fit img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .img-stage.zoom img{max-width:none;max-height:none;object-fit:contain;display:block;flex-shrink:0}
+  .img-stage.zoom{align-items:center;justify-content:center}
+  .img-stage.zoom.big{align-items:flex-start;justify-content:flex-start}
+  .img-zoom-label{font-size:11px;color:var(--muted);min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+  .img-hint{font-size:11px;color:var(--muted);opacity:.75;white-space:nowrap}
+  .primary-btn,.soft-btn,.ghost-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+
+  /* Annotation editor */
+  .ann-viewer{width:min(1400px,97vw);height:min(94vh,1000px);background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.35);display:flex;flex-direction:column}
+  .ann-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);flex-shrink:0}
+  .ann-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);flex-shrink:0}
+  .ann-group{display:flex;align-items:center;gap:5px}
+  .ann-group label{font-size:11px;color:var(--muted)}
+  .ann-tool{padding:5px 10px;border-radius:8px;font-size:12px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+  .ann-tool:hover{border-color:var(--accent)}
+  .ann-tool.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep);font-weight:600}
+  .ann-color{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+  .ann-color.active{border-color:var(--text);box-shadow:0 0 0 2px var(--surface)}
+  .ann-toolbar select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 7px;font-size:12px;color:var(--text);outline:none}
+  .ann-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:var(--surface-2);padding:12px}
+  .ann-stage.big{align-items:flex-start;justify-content:flex-start}
+  .ann-canvas-wrap{position:relative;display:inline-block;flex-shrink:0;line-height:0;box-shadow:0 4px 22px rgba(0,0,0,.16);border-radius:4px;overflow:hidden}
+  #annCanvas{display:block;max-width:100%;max-height:calc(94vh - 190px);cursor:crosshair;touch-action:none}
+  .ann-stage.big #annCanvas{max-width:none;max-height:none}
+  .ann-text-input{position:absolute;line-height:1.4;font-size:14px;padding:4px 8px;border:2px solid #ff3b30;border-radius:6px;background:rgba(255,255,255,.96);color:#111;outline:none;z-index:3;min-width:130px}
+  .ann-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
+  .ann-foot .img-tools{gap:8px}
 
   @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
@@ -289,6 +385,8 @@
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
   <symbol id="i-snooze" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9h4l-4 6h4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M7 4v12M5 8h4M17 6v12M15 10h4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="14" r="4"/></symbol>
 </svg>
 
 <div class="app">
@@ -301,6 +399,7 @@
     <div class="nav-group">
       <div class="nav-label">视图</div>
       <button class="nav-item active" data-view="all"><svg class="icon"><use href="#i-inbox"/></svg>全部灵感<span class="count" id="countAll">0</span></button>
+      <button class="nav-item" data-view="trade"><svg class="icon"><use href="#i-chart"/></svg>交易备忘录<span class="count" id="countTrade">0</span></button>
       <button class="nav-item" data-view="active"><svg class="icon"><use href="#i-spark"/></svg>进行中<span class="count" id="countActive">0</span></button>
       <button class="nav-item" data-view="done"><svg class="icon"><use href="#i-check"/></svg>已完成<span class="count" id="countDone">0</span></button>
       <button class="nav-item" data-view="overdue"><svg class="icon"><use href="#i-bell"/></svg>已逾期<span class="count" id="countOverdue">0</span></button>
@@ -310,6 +409,11 @@
     <div class="nav-group">
       <div class="nav-label">分类</div>
       <div id="categoryNav"></div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">案例评价</div>
+      <div id="evalNav"></div>
     </div>
 
     <div class="side-card">
@@ -333,6 +437,7 @@
       <div class="top-actions">
         <div class="search-box"><svg class="icon icon-sm"><use href="#i-search"/></svg><input id="searchInput" placeholder="搜索灵感、内容、分类…"></div>
         <button class="icon-btn" id="themeBtn" title="切换主题"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button class="primary-btn trade" id="tradeNewBtn"><svg class="icon icon-sm"><use href="#i-chart"/></svg>交易复盘</button>
         <button class="primary-btn" id="newBtn"><svg class="icon icon-sm"><use href="#i-plus"/></svg>写一条</button>
       </div>
     </div>
@@ -387,6 +492,145 @@
   </div>
 </div>
 
+<!-- Trade memo modal -->
+<div class="overlay" id="tradeOverlay">
+  <div class="modal modal-wide">
+    <div class="modal-head"><h3><svg class="icon"><use href="#i-chart"/></svg><span id="tradeEditorTitle">新建交易记录</span></h3><button class="icon-btn" data-close="tradeOverlay"><svg class="icon icon-sm"><use href="#i-close"/></svg></button></div>
+    <div class="modal-body">
+      <div class="modal-grid">
+        <div class="field"><label>合约 / 品种</label><input id="tSymbol" placeholder="例如：IF2609 / IH / IC / IM" list="tradeSymbols"></div>
+        <div class="field"><label>方向</label><select id="tDirection"><option value="long">做多</option><option value="short">做空</option><option value="wait">观望</option></select></div>
+        <div class="field"><label>入场价</label><input id="tEntry" type="number" step="0.01" placeholder="可选"></div>
+        <div class="field"><label>止损价</label><input id="tStop" type="number" step="0.01" placeholder="可选"></div>
+        <div class="field"><label>目标价</label><input id="tTarget" type="number" step="0.01" placeholder="可选"></div>
+        <div class="field"><label>提醒时间</label><input id="tRemind" type="datetime-local"></div>
+        <datalist id="tradeSymbols"><option value="IFL9"></option><option value="IHL9"></option><option value="ICL9"></option><option value="IML9"></option></datalist>
+        <div class="field full"><label>标题</label><input id="tTitle" placeholder="例如：IF 早盘突破跟多"></div>
+        <div class="field full"><label>交易计划 / 复盘</label><textarea id="tContent" rows="3" placeholder="入场逻辑、盘面观察、风险点、复盘结论…"></textarea></div>
+      </div>
+      <div class="capture-block">
+        <div class="capture-head"><svg class="icon icon-sm"><use href="#i-camera"/></svg>盘面截图<span class="shot-status" id="shotStatus"></span></div>
+        <div class="shot-bar">
+          <button class="mini-btn primary-mini" id="shotMarketBtn"><svg class="icon icon-sm"><use href="#i-camera"/></svg>截图市场概况</button>
+          <select id="windowSelect"><option value="">选择在线窗口…</option></select>
+          <button class="mini-btn" id="shotWindowBtn">截取所选</button>
+          <button class="mini-btn" id="shotScreenBtn">全屏截图</button>
+          <button class="mini-btn" id="refreshWindowsBtn">刷新窗口</button>
+        </div>
+        <div class="shot-thumbs" id="shotThumbs"></div>
+        <div class="notice" style="margin-top:10px">截图保存到本地 <b>data/screenshots</b>，随交易记录一起保存；到点提醒使用原有弹窗与日历链路。</div>
+      </div>
+      <div class="capture-block" id="fbSection" style="margin-top:12px">
+        <div class="capture-head"><svg class="icon icon-sm"><use href="#i-spark"/></svg>交易反馈<span class="shot-status" id="fbShotStatus"></span></div>
+        <div class="field full" style="margin-bottom:10px"><label>判断结果</label>
+          <div class="verdict-bar">
+            <button class="verdict-btn good" data-verdict="correct">✓ 判断正确</button>
+            <button class="verdict-btn bad" data-verdict="wrong">✗ 判断错误</button>
+          </div>
+        </div>
+        <div class="field full" style="margin-bottom:11px"><label>案例评价</label>
+          <div class="eval-bar">
+            <button class="eval-btn classic-success" data-eval="classic-success">★ 经典成功案例</button>
+            <button class="eval-btn classic-failure" data-eval="classic-failure">★ 经典失败案例</button>
+            <button class="eval-btn normal-success" data-eval="normal-success">普通成功</button>
+            <button class="eval-btn normal-failure" data-eval="normal-failure">普通失败</button>
+          </div>
+        </div>
+        <div class="capture-head" style="margin-bottom:8px">反馈截图</div>
+        <div class="shot-bar">
+          <button class="mini-btn primary-mini" id="fbShotMarketBtn"><svg class="icon icon-sm"><use href="#i-camera"/></svg>截图市场概况</button>
+          <select id="fbWindowSelect"><option value="">选择在线窗口…</option></select>
+          <button class="mini-btn" id="fbShotWindowBtn">截取所选</button>
+          <button class="mini-btn" id="fbShotScreenBtn">全屏截图</button>
+          <button class="mini-btn" id="fbRefreshWindowsBtn">刷新窗口</button>
+        </div>
+        <div class="shot-thumbs" id="fbShotThumbs"></div>
+        <div class="field full" style="margin-top:11px"><label>说明</label><textarea id="fbContent" rows="3" placeholder="复盘结论、对错原因、改进要点…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="ghost-btn" id="tCancel">取消</button><button class="primary-btn" id="tSave">保存交易记录</button></div>
+  </div>
+</div>
+
+<!-- Image viewer -->
+<div class="overlay" id="imageOverlay">
+  <div class="img-viewer">
+    <div class="img-head">
+      <div class="img-title-wrap">
+        <span id="imgCaption">截图预览</span>
+        <span class="img-hint">- 缩小 · + 放大 · 0 适应 · 1 原图</span>
+      </div>
+      <div class="img-tools">
+        <button class="mini-btn" id="imgFitBtn" title="适应窗口">适应</button>
+        <button class="mini-btn" id="imgActualBtn" title="原始尺寸">100%</button>
+        <button class="mini-btn" id="imgZoomOut" title="缩小">−</button>
+        <span class="img-zoom-label" id="imgZoomLabel"></span>
+        <button class="mini-btn" id="imgZoomIn" title="放大">＋</button>
+        <button class="soft-btn" id="imgAnnotateBtn" title="在图上加注解或修改截图">✎ 图上注解</button>
+        <button class="icon-btn" data-close="imageOverlay" title="关闭"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="img-stage fit" id="imgStage"><img id="imgFull" src="" alt="截图预览"></div>
+  </div>
+</div>
+
+<!-- Annotation editor -->
+<div class="overlay" id="annotateOverlay">
+  <div class="ann-viewer">
+    <div class="ann-head">
+      <div class="img-title-wrap">
+        <span id="annCaption">图上注解</span>
+        <span class="img-hint">在图上画箭头、圈重点、写文字，保存后同步到交易记录</span>
+      </div>
+      <div class="img-tools">
+        <button class="icon-btn" data-close="annotateOverlay" title="关闭"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="ann-toolbar">
+      <div class="ann-group" id="annTools">
+        <button class="ann-tool active" data-tool="arrow">↗ 箭头</button>
+        <button class="ann-tool" data-tool="pen">✎ 画笔</button>
+        <button class="ann-tool" data-tool="rect">▭ 框选</button>
+        <button class="ann-tool" data-tool="ellipse">◯ 圈选</button>
+        <button class="ann-tool" data-tool="line">╱ 直线</button>
+        <button class="ann-tool" data-tool="text">T 文字</button>
+        <button class="ann-tool" data-tool="highlight">▨ 高亮</button>
+      </div>
+      <div class="ann-group" id="annColors">
+        <button class="ann-color active" data-color="#ff3b30" style="background:#ff3b30" title="红"></button>
+        <button class="ann-color" data-color="#ffcc00" style="background:#ffcc00" title="黄"></button>
+        <button class="ann-color" data-color="#22c55e" style="background:#22c55e" title="绿"></button>
+        <button class="ann-color" data-color="#3b82f6" style="background:#3b82f6" title="蓝"></button>
+        <button class="ann-color" data-color="#ffffff" style="background:#ffffff" title="白"></button>
+        <button class="ann-color" data-color="#1f2937" style="background:#1f2937" title="黑"></button>
+      </div>
+      <div class="ann-group">
+        <label>粗细</label>
+        <select id="annWidth"><option value="2">细</option><option value="4" selected>中</option><option value="7">粗</option></select>
+      </div>
+      <div class="ann-group">
+        <button class="mini-btn" id="annUndo" title="撤销 (Ctrl+Z)">撤销</button>
+        <button class="mini-btn" id="annRedo" title="重做 (Ctrl+Y)">重做</button>
+        <button class="mini-btn" id="annClear" title="清空全部注解">清空</button>
+      </div>
+    </div>
+    <div class="ann-stage" id="annStage">
+      <div class="ann-canvas-wrap" id="annWrap">
+        <canvas id="annCanvas"></canvas>
+        <input id="annTextInput" class="ann-text-input" type="text" placeholder="输入注解文字，回车确认" style="display:none">
+      </div>
+    </div>
+    <div class="ann-foot">
+      <span class="img-hint" id="annInfo"></span>
+      <div class="img-tools">
+        <button class="ghost-btn" data-close="annotateOverlay">取消</button>
+        <button class="soft-btn" id="annSaveCopy">另存为副本（保留原图）</button>
+        <button class="primary-btn" id="annSaveOverwrite">覆盖原图</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Settings modal -->
 <div class="overlay" id="settingsOverlay">
   <div class="modal">
@@ -400,8 +644,27 @@
         <button class="mini-btn" id="notifyBtn2"><svg class="icon icon-sm"><use href="#i-bell"/></svg>开启桌面通知</button>
         <button class="mini-btn" id="testReminderBtn2"><svg class="icon icon-sm"><use href="#i-bell"/></svg>测试弹窗</button>
         <button class="mini-btn" id="bindFileBtn2"><svg class="icon icon-sm"><use href="#i-file"/></svg>绑定数据文件</button>
-        <button class="mini-btn" id="exportBtn"><svg class="icon icon-sm"><use href="#i-download"/></svg>导出 JSON</button>
-        <button class="mini-btn" id="importBtn"><svg class="icon icon-sm"><use href="#i-upload"/></svg>导入 JSON</button>
+      </div>
+      <div class="data-io">
+        <div class="data-io-head"><svg class="icon icon-sm"><use href="#i-file"/></svg>数据导入 / 导出</div>
+        <p class="data-io-desc">备份为单个 JSON 文件，可用于换设备迁移或数据归档。完整备份会内嵌截图，仅数据文件更小。</p>
+        <div class="side-actions">
+          <button class="mini-btn primary-mini" id="exportFullBtn"><svg class="icon icon-sm"><use href="#i-download"/></svg>导出完整备份（含截图）</button>
+          <button class="mini-btn" id="exportBtn"><svg class="icon icon-sm"><use href="#i-download"/></svg>仅导出数据</button>
+          <button class="mini-btn" id="importBtn"><svg class="icon icon-sm"><use href="#i-upload"/></svg>导入备份文件</button>
+        </div>
+        <div class="io-preview" id="importPreview" hidden>
+          <div class="io-preview-head" id="importPreviewHead">备份预览</div>
+          <div class="io-preview-info" id="importPreviewInfo"></div>
+          <div class="io-preview-actions">
+            <label class="io-radio"><input type="radio" name="importMode" value="merge" checked> 合并（跳过重复）</label>
+            <label class="io-radio"><input type="radio" name="importMode" value="replace"> 覆盖现有数据</label>
+          </div>
+          <div class="side-actions">
+            <button class="mini-btn primary-mini" id="importConfirmBtn"><svg class="icon icon-sm"><use href="#i-upload"/></svg>确认导入</button>
+            <button class="mini-btn" id="importCancelBtn">取消</button>
+          </div>
+        </div>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" style="display:none">
       <div class="notice warn" id="icsStatus">尚未绑定日历文件。</div>
@@ -419,6 +682,7 @@
       <div class="reminder-title" id="rTitle"></div>
       <div class="reminder-content" id="rContent"></div>
       <div class="reminder-time"><svg class="icon icon-sm"><use href="#i-clock"/></svg><span id="rTime"></span></div>
+      <div class="reminder-shot" id="rShot" style="display:none"></div>
       <div class="reminder-actions">
         <button class="remind-btn done" id="rDone"><svg class="icon icon-sm"><use href="#i-check"/></svg> 已完成</button>
         <button class="soft-btn" data-snooze="5">5 分钟后再提醒</button>
@@ -445,10 +709,15 @@
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
   let memos=[];
-  let view="all", sort="remind", query="", category="all", repeatFilter="all";
+  let view="all", sort="remind", query="", category="all", repeatFilter="all", evalFilter="all";
   let editingId=null, currentReminderId=null, fileHandle=null, icsHandle=null;
   let remindMode="both";
   let apiReady=false;
+  const TRADE_DIR={long:"做多",short:"做空",wait:"观望"};
+  const EVAL_LABEL={"classic-success":"★ 经典成功案例","classic-failure":"★ 经典失败案例","normal-success":"普通成功","normal-failure":"普通失败"};
+  const EVAL_OPTIONS=[["all","全部评价"],["classic-success","★ 经典成功案例"],["classic-failure","★ 经典失败案例"],["normal-success","普通成功"],["normal-failure","普通失败"]];
+  let tradeEditId=null, tradeScreenshots=[], shotInitialCount=0, shotBusy=false;
+  let feedbackVerdict="correct", feedbackEval="normal-success", feedbackScreenshots=[], fbInitialCount=0, fbTouched=false;
 
   /* ---------- Storage ---------- */
   async function detectAPI(){
@@ -567,16 +836,17 @@
     return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
   }
   function fromLocalInput(v){ return v?new Date(v).toISOString():null; }
+  function fmtStamp(iso){
+    const d=new Date(iso);
+    if(isNaN(d.getTime())) return "";
+    const p=n=>String(n).padStart(2,"0");
+    return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  }
   function fmt(iso){
     if(!iso) return "无提醒";
-    const d=new Date(iso), now=new Date();
-    const same=d.toDateString()===now.toDateString();
-    const t=d.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});
-    if(same) return "今天 "+t;
-    const diff=(d-now)/86400000;
-    if(diff>=0&&diff<1) return "明天 "+t;
-    return (d.getMonth()+1)+"月"+d.getDate()+"日 "+t;
+    return fmtStamp(iso);
   }
+  function evalOf(fb){ return fb.evaluation||(fb.verdict==="wrong"?"normal-failure":"normal-success"); }
   function isOverdue(m){ return !m.completedAt&&!m.archived&&m.remindAt&&new Date(m.remindAt).getTime()<Date.now(); }
   function isSoon(m){ if(!m.remindAt||m.completedAt||m.archived) return false; const t=new Date(m.remindAt).getTime(); return t>=Date.now()&&t-Date.now()<=86400000; }
   function nextOccurrence(iso,repeat){
@@ -609,12 +879,14 @@
     let list=memos.filter(m=>{
       if(view==="trash") return !!m.archived;
       if(m.archived) return false;
+      if(view==="trade" && m.kind!=="trade") return false;
       if(view==="active") return !m.completedAt;
       if(view==="done") return !!m.completedAt;
       if(view==="overdue") return isOverdue(m);
       return true;
     });
     if(category!=="all") list=list.filter(m=>m.category===category);
+    if(evalFilter!=="all") list=list.filter(m=>!!m.feedback&&evalOf(m.feedback)===evalFilter);
     if(repeatFilter!=="all") list=list.filter(m=>(m.repeat||"none")===repeatFilter);
     if(query){
       const q=query.toLowerCase();
@@ -628,9 +900,45 @@
     });
     return list;
   }
+  /* ---------- Trade cards ---------- */
+  function dirLabel(d){ return TRADE_DIR[d]||TRADE_DIR.wait; }
+  function tradeCard(m){
+    const late=isOverdue(m), soon=isSoon(m), dueCls=late?"late":(soon?"soon":"");
+    const t=m.trade||{}, dir=t.direction||"wait";
+    const prices=[t.entry?("入场 "+esc(t.entry)):"",t.stop?("止损 "+esc(t.stop)):"",t.target?("目标 "+esc(t.target)):""].filter(Boolean).join(" · ");
+    const shots=Array.isArray(m.screenshots)?m.screenshots:[], first=shots[0];
+    return '<article class="card '+(late?"overdue":"")+' '+(m.completedAt?"done":"")+'" data-id="'+m.id+'">'+
+      (first?'<div class="card-shot" data-viewmemo-shot="'+m.id+'|0"><img src="'+esc(first.url)+'" alt="盘面截图">'+(shots.length>1?'<span class="shot-more">+'+shots.length+' 张</span>':'')+'</div>':'')+
+      '<div class="card-top"><span class="priority-dot priority-'+(m.priority||"medium")+'"></span><div class="card-title">'+esc(m.title)+'</div></div>'+
+      (m.content?'<div class="card-content">'+esc(m.content)+'</div>':'')+
+      '<div class="card-meta">'+
+        (t.symbol?'<span class="tag cat">'+esc(t.symbol)+'</span>':'')+
+        '<span class="dir-badge dir-'+esc(dir)+'">'+dirLabel(dir)+'</span>'+
+        (m.remindAt?'<span class="tag due '+dueCls+'"><svg class="icon icon-sm"><use href="#i-clock"/></svg>'+(late?"已逾期 · ":"")+fmt(m.remindAt)+'</span>':'')+
+        (m.completedAt?'<span class="tag">已完成</span>':'')+
+      '</div>'+
+      (prices?'<div class="trade-prices">'+prices+'</div>':'')+
+      (m.feedback?('<div class="fb-block"><div class="fb-block-head"><span class="fb-badge '+(m.feedback.verdict==="wrong"?"fb-bad":"fb-good")+'">'+(m.feedback.verdict==="wrong"?"判断错误":"判断正确")+'</span>'+'<span class="fb-eval '+evalOf(m.feedback)+'">'+(EVAL_LABEL[evalOf(m.feedback)]||evalOf(m.feedback))+'</span>'+'<span>反馈</span></div>'+
+        (m.feedback.content?'<div class="fb-content">'+esc(m.feedback.content)+'</div>':'')+
+        (Array.isArray(m.feedback.screenshots)&&m.feedback.screenshots.length?'<div class="fb-shots">'+m.feedback.screenshots.map((s,i)=>'<div class="fb-shot" data-viewfbshot="'+m.id+'|'+i+'"><img src="'+esc(s.url)+'" alt="反馈截图'+i+'"></div>').join("")+'</div>':'')+
+        (m.feedback.updatedAt?'<div class="fb-time">'+fmtStamp(m.feedback.updatedAt)+' 更新</div>':'')+'</div>'):'')+
+      '<div class="card-foot"><span class="card-time">'+fmtStamp(m.createdAt)+' 记录</span>'+
+        '<div class="card-actions">'+
+          (m.archived
+            ? '<button class="act-btn" data-act="restore" title="恢复"><svg class="icon icon-sm"><use href="#i-inbox"/></svg></button><button class="act-btn danger" data-act="purge" title="彻底删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>'
+            : '<button class="act-btn success" data-act="done" title="标记完成"><svg class="icon icon-sm"><use href="#i-check"/></svg></button>'+
+              '<button class="act-btn" data-act="feedback" title="反馈"><svg class="icon icon-sm"><use href="#i-spark"/></svg></button>'+
+              '<button class="act-btn" data-act="edit" title="编辑"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>'+
+              '<button class="act-btn" data-act="snooze" title="稍后提醒"><svg class="icon icon-sm"><use href="#i-snooze"/></svg></button>'+
+              '<button class="act-btn danger" data-act="archive" title="删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>'
+          )+
+        '</div></div></article>';
+  }
+
   function render(){
     const active=memos.filter(m=>!m.archived);
     $("#countAll").textContent=active.length;
+    $("#countTrade").textContent=active.filter(m=>m.kind==="trade").length;
     $("#countActive").textContent=active.filter(m=>!m.completedAt).length;
     $("#countDone").textContent=active.filter(m=>m.completedAt).length;
     $("#countOverdue").textContent=active.filter(isOverdue).length;
@@ -645,6 +953,12 @@
       cats.slice(0,8).map(c=>'<button class="nav-item '+(category===c?"active":"")+'" data-cat="'+esc(c)+'"><svg class="icon"><use href="#i-tag"/></svg>'+esc(c)+'</button>').join("");
     $("#categoryList").innerHTML=cats.map(c=>'<option value="'+esc(c)+'"></option>').join("");
 
+    const fbList=memos.filter(m=>!m.archived&&m.feedback);
+    $("#evalNav").innerHTML=EVAL_OPTIONS.map(([val,label])=>{
+      const n=val==="all"?fbList.length:fbList.filter(m=>evalOf(m.feedback)===val).length;
+      return '<button class="nav-item '+(evalFilter===val?"active":"")+'" data-evalfilter="'+val+'"><svg class="icon"><use href="#i-chart"/></svg>'+esc(label)+'<span class="count">'+n+'</span></button>';
+    }).join("");
+
     const list=filtered();
     $("#resultCount").textContent="共 "+list.length+" 条";
     if(!list.length){
@@ -652,6 +966,7 @@
       return;
     }
     $("#grid").innerHTML=list.map(m=>{
+      if(m.kind==="trade") return tradeCard(m);
       const late=isOverdue(m), soon=isSoon(m);
       const dueCls=late?"late":(soon?"soon":"");
       return '<article class="card '+(late?"overdue":"")+' '+(m.completedAt?"done":"")+'" data-id="'+m.id+'">'+
@@ -663,7 +978,7 @@
           ((m.repeat&&m.repeat!=="none")?'<span class="tag">'+ (m.repeat==="daily"?"每天":"每周") +'</span>':'')+
           (m.completedAt?'<span class="tag">已完成</span>':'')+
         '</div>'+
-        '<div class="card-foot"><span class="card-time">'+new Date(m.createdAt).toLocaleDateString("zh-CN")+' 记录</span>'+
+        '<div class="card-foot"><span class="card-time">'+fmtStamp(m.createdAt)+' 记录</span>'+
           '<div class="card-actions">'+
             (m.archived
               ? '<button class="act-btn" data-act="restore" title="恢复"><svg class="icon icon-sm"><use href="#i-inbox"/></svg></button><button class="act-btn danger" data-act="purge" title="彻底删除"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>'
@@ -682,12 +997,12 @@
   function add(title,opt){
     title=(title||"").trim();
     if(!title){ toast("先写个标题吧"); return false; }
-    const m={
+    const m=Object.assign({
       id:uid(), title, content:opt.content||"", category:(opt.category||"").trim()||"随手记",
       priority:opt.priority||"medium", remindAt:opt.remindAt||null, repeat:opt.repeat||"none",
       createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(),
       completedAt:null, archived:false, notifiedAt:null
-    };
+    }, opt.extra||{});
     memos.push(m);
     if(m.remindAt) askNotifyPermission();
     save();
@@ -708,6 +1023,362 @@
     $("#notifStatus").textContent=s;
   }
   function find(id){ return memos.find(m=>m.id===id); }
+
+  /* ---------- Trade editor ---------- */
+  function openTradeEditor(id,focusFeedback){
+    tradeEditId=id||null;
+    const m=id?find(id):null, t=m&&m.trade?m.trade:{};
+    $("#tradeEditorTitle").textContent=m?"编辑交易记录":"新建交易记录";
+    $("#tSymbol").value=t.symbol||"";
+    $("#tDirection").value=t.direction||"long";
+    $("#tEntry").value=t.entry||"";
+    $("#tStop").value=t.stop||"";
+    $("#tTarget").value=t.target||"";
+    $("#tTitle").value=m?m.title||"":"";
+    $("#tContent").value=m?m.content||"":"";
+    $("#tRemind").value=toLocalInput(m?m.remindAt:null);
+    tradeScreenshots=m&&Array.isArray(m.screenshots)?m.screenshots.slice():[];
+    shotInitialCount=tradeScreenshots.length;
+    renderShots();
+    const f=m&&m.feedback?m.feedback:{};
+    feedbackVerdict=f.verdict==="wrong"?"wrong":"correct";
+    feedbackEval=f.evaluation||(feedbackVerdict==="wrong"?"normal-failure":"normal-success");
+    feedbackScreenshots=Array.isArray(f.screenshots)?f.screenshots.slice():[];
+    fbInitialCount=feedbackScreenshots.length;
+    fbTouched=false;
+    $("#fbContent").value=f.content||"";
+    $$("#tradeOverlay [data-verdict]").forEach(b=>b.classList.toggle("active",b.dataset.verdict===feedbackVerdict));
+    $$("#tradeOverlay [data-eval]").forEach(b=>b.classList.toggle("active",b.dataset.eval===feedbackEval));
+    renderFeedbackShots();
+    loadWindows();
+    loadWindows($("#fbWindowSelect"));
+    $("#tradeOverlay").classList.add("show");
+    if(focusFeedback) setTimeout(()=>{ const el=$("#fbSection"); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },80);
+  }
+  function renderShots(){
+    const box=$("#shotThumbs");
+    if(!tradeScreenshots.length){ box.innerHTML='<span class="shot-empty">还没有截图，点上方按钮截取盘面</span>'; return; }
+    box.innerHTML=tradeScreenshots.map((s,i)=>
+      '<div class="shot-thumb"><img src="'+esc(s.url)+'" alt="截图'+i+'" data-viewshot="'+i+'"><span class="shot-cap">'+esc(s.source||"截图")+'</span><button class="shot-remove" data-rmshot="'+i+'" title="移除">×</button></div>').join("");
+  }
+  async function loadWindows(sel){
+    sel=sel||$("#windowSelect");
+    if(!apiReady){ sel.innerHTML='<option value="">本地服务未连接，无法读取窗口</option>'; return; }
+    try{
+      const r=await fetch("/api/windows",{cache:"no-store"}), d=await r.json();
+      const wins=Array.isArray(d.windows)?d.windows:[];
+      const market=wins.filter(w=>w.market);
+      const others=wins.filter(w=>!w.market&&w.title&&!/Program Manager|Windows 输入体验/.test(w.title));
+      sel.innerHTML='<option value="">选择在线窗口…</option>'+
+        market.map(w=>'<option value="'+esc(w.hwnd)+'">★ '+esc(w.title)+'</option>').join("")+
+        others.map(w=>'<option value="'+esc(w.hwnd)+'">'+esc(w.title)+'（'+esc(w.process||"")+'）</option>').join("");
+    }catch(e){ sel.innerHTML='<option value="">窗口列表读取失败</option>'; }
+  }
+  function renderFeedbackShots(){
+    const box=$("#fbShotThumbs");
+    if(!feedbackScreenshots.length){ box.innerHTML='<span class="shot-empty">还没有反馈截图，可截图佐证判断</span>'; return; }
+    box.innerHTML=feedbackScreenshots.map((s,i)=>
+      '<div class="shot-thumb"><img src="'+esc(s.url)+'" alt="反馈截图'+i+'" data-fbview="'+i+'"><span class="shot-cap">'+esc(s.source||"反馈截图")+'</span><button class="shot-remove" data-fbrm="'+i+'" title="移除">×</button></div>').join("");
+  }
+  async function doCapture(payload,target){
+    if(!apiReady){ toast("请先运行「启动备忘录.bat」开启本地服务"); return; }
+    if(shotBusy) return;
+    const isFb=target==="feedback", statusEl=isFb?$("#fbShotStatus"):$("#shotStatus");
+    shotBusy=true;
+    statusEl.textContent="正在截图…";
+    try{
+      const r=await fetch("/api/capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const d=await r.json();
+      if(!d.ok) throw new Error(d.error||"截图失败");
+      const shot={name:d.file,url:d.url,source:d.title||"盘面截图",capturedAt:d.capturedAt};
+      if(isFb){ feedbackScreenshots.push(shot); fbTouched=true; renderFeedbackShots(); }
+      else{ tradeScreenshots.push(shot); renderShots(); }
+      toast("截图已添加");
+    }catch(e){ toast("截图失败："+e.message); }
+    finally{ shotBusy=false; statusEl.textContent=""; }
+  }
+  function removeShot(i,target){
+    const arr=target==="feedback"?feedbackScreenshots:tradeScreenshots;
+    const s=arr[i]; if(!s) return;
+    if(s.name) fetch("/api/screenshot/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:s.name})}).catch(()=>{});
+    arr.splice(i,1);
+    if(target==="feedback"){ fbTouched=true; renderFeedbackShots(); } else renderShots();
+  }
+  function discardNewShots(arr,initial){
+    for(let i=initial;i<arr.length;i++){
+      const s=arr[i];
+      if(s&&s.name) fetch("/api/screenshot/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:s.name})}).catch(()=>{});
+    }
+  }
+  function openFeedback(id){
+    const m=find(id); if(!m||m.kind!=="trade") return;
+    openTradeEditor(id,true);
+  }
+  let imgZoom=1; // 相对「适应窗口」尺寸的倍数；1 = 适应
+  function fitInfo(){
+    const img=$("#imgFull"), stage=$("#imgStage");
+    const nw=img.naturalWidth||1, nh=img.naturalHeight||1;
+    const availW=Math.max(1,stage.clientWidth-20);
+    const availH=Math.max(1,stage.clientHeight-20);
+    const scale=Math.min(availW/nw, availH/nh, 1);
+    return {w:Math.max(1,Math.round(nw*scale)), scale:scale};
+  }
+  function syncLabel(){
+    const img=$("#imgFull");
+    const w=img.naturalWidth?(parseFloat(img.style.width)||img.getBoundingClientRect().width):0;
+    const pct=(img.naturalWidth&&w)?Math.round(w/img.naturalWidth*100):0;
+    $("#imgZoomLabel").textContent=pct?pct+"%":"";
+  }
+  function applyZoom(){
+    const img=$("#imgFull"), stage=$("#imgStage");
+    if(!img.naturalWidth) return;
+    const f=fitInfo();
+    stage.className="img-stage zoom"+(imgZoom>1.001?" big":"");
+    img.style.width=Math.round(f.w*imgZoom)+"px";
+    img.style.height="auto";
+    syncLabel();
+  }
+  function resetZoom(){
+    const img=$("#imgFull");
+    img.style.width=""; img.style.height="";
+    imgZoom=1;
+    $("#imgStage").className="img-stage fit";
+    syncLabel();
+  }
+  let imgCtx=null; // 当前预览截图所属的记录与位置，供「图上注解」保存时定位
+  function openImage(src,caption,ctx){
+    imgCtx=ctx||null;
+    $("#imageOverlay").classList.add("show");
+    const img=$("#imgFull");
+    resetZoom();
+    img.onload=syncLabel;
+    img.src=src+(src.indexOf("?")<0?"?":"&")+"v="+Date.now();
+    $("#imgCaption").textContent=caption||"截图预览";
+  }
+  function zoomIn(){ imgZoom=Math.min(imgZoom*1.25,12); applyZoom(); }
+  function zoomOut(){ imgZoom=Math.max(imgZoom/1.25,0.1); applyZoom(); }
+  function zoomActual(){ const f=fitInfo(); if(f.scale>0){ imgZoom=1/f.scale; applyZoom(); } }
+  $("#imgFitBtn").addEventListener("click",resetZoom);
+  $("#imgActualBtn").addEventListener("click",zoomActual);
+  $("#imgZoomIn").addEventListener("click",zoomIn);
+  $("#imgZoomOut").addEventListener("click",zoomOut);
+  window.addEventListener("resize",()=>{
+    if($("#imageOverlay").classList.contains("show")){ if(imgZoom===1) resetZoom(); else applyZoom(); }
+  });
+  document.addEventListener("keydown",e=>{
+    if(!$("#imageOverlay").classList.contains("show")) return;
+    if(e.key==="Escape"){ $("#imageOverlay").classList.remove("show"); return; }
+    const t=e.target;
+    if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return;
+    if(e.key==="-"||e.key==="_"||e.key==="Minus"){ e.preventDefault(); zoomOut(); }
+    else if(e.key==="+"||e.key==="="||e.key==="Add"){ e.preventDefault(); zoomIn(); }
+    else if(e.key==="0"){ e.preventDefault(); resetZoom(); }
+    else if(e.key==="1"){ e.preventDefault(); zoomActual(); }
+  });
+
+  /* ---------- Annotation editor ---------- */
+  let annCanvas=null, annCtx=null, annBaseImg=null, annStrokes=[], annRedoStack=[];
+  let annTool="arrow", annColor="#ff3b30", annWidth=4, annCurrent=null, annDrawing=false;
+  let annCommitText=null, annCtxInfo=null;
+  const annColorInput=$("#annTextInput");
+
+  function annDrawStroke(ctx,s){
+    ctx.save();
+    ctx.strokeStyle=s.color; ctx.fillStyle=s.color;
+    ctx.lineWidth=s.width*(s.type==="highlight"?5:1);
+    ctx.lineCap="round"; ctx.lineJoin="round";
+    if(s.type==="highlight") ctx.globalAlpha=0.32;
+    const pts=s.points||[];
+    if(s.type==="pen"||s.type==="highlight"){
+      if(pts.length){
+        ctx.beginPath();
+        pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+        ctx.stroke();
+      }
+    }else if(s.type==="line"||s.type==="arrow"){
+      if(pts.length>=2){
+        const a=pts[0], b=pts[pts.length-1];
+        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+        if(s.type==="arrow"){
+          const ang=Math.atan2(b.y-a.y,b.x-a.x), len=Math.max(16,s.width*4.2);
+          ctx.beginPath();
+          ctx.moveTo(b.x,b.y);
+          ctx.lineTo(b.x-len*Math.cos(ang-0.42),b.y-len*Math.sin(ang-0.42));
+          ctx.lineTo(b.x-len*Math.cos(ang+0.42),b.y-len*Math.sin(ang+0.42));
+          ctx.closePath(); ctx.fill();
+        }
+      }
+    }else if(s.type==="rect"&&pts.length>=2){
+      const a=pts[0], b=pts[pts.length-1];
+      ctx.strokeRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y));
+    }else if(s.type==="ellipse"&&pts.length>=2){
+      const a=pts[0], b=pts[pts.length-1];
+      ctx.beginPath(); ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.max(1,Math.abs(b.x-a.x)/2),Math.max(1,Math.abs(b.y-a.y)/2),0,0,Math.PI*2); ctx.stroke();
+    }else if(s.type==="text"){
+      ctx.font="bold "+Math.max(16,s.width*5)+'px "Microsoft YaHei",sans-serif';
+      ctx.shadowColor="rgba(0,0,0,.5)"; ctx.shadowBlur=4;
+      ctx.fillText(s.text,s.x,s.y);
+    }
+    ctx.restore();
+  }
+  function annRedraw(){
+    if(!annCanvas||!annCtx) return;
+    annCtx.clearRect(0,0,annCanvas.width,annCanvas.height);
+    if(annBaseImg) annCtx.drawImage(annBaseImg,0,0,annCanvas.width,annCanvas.height);
+    annStrokes.forEach(s=>annDrawStroke(annCtx,s));
+    if(annCurrent) annDrawStroke(annCtx,annCurrent);
+    $("#annInfo").textContent=annStrokes.length?(annStrokes.length+" 处注解"):"尚未添加注解";
+  }
+  function annPoint(e){
+    const r=annCanvas.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*annCanvas.width/r.width, y:(e.clientY-r.top)*annCanvas.height/r.height};
+  }
+  function annSetTool(t){
+    annTool=t; annCommitText=null; annColorInput.style.display="none";
+    $$("#annTools .ann-tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));
+  }
+  function annOpen(src,caption,ctx){
+    annCtxInfo=ctx||imgCtx;
+    annStrokes=[]; annRedoStack=[]; annCurrent=null; annDrawing=false;
+    annSetTool("arrow");
+    $("#imageOverlay").classList.remove("show");
+    $("#annotateOverlay").classList.add("show");
+    $("#annCaption").textContent=caption||"图上注解";
+    $("#annInfo").textContent="加载图片中…";
+    const img=new Image();
+    img.onload=()=>{
+      annBaseImg=img;
+      annCanvas.width=img.naturalWidth; annCanvas.height=img.naturalHeight;
+      annCanvas.style.width=""; annCanvas.style.height="";
+      $("#annStage").className="ann-stage";
+      annRedraw();
+    };
+    img.onerror=()=>{ $("#annInfo").textContent="图片加载失败"; toast("图片加载失败"); };
+    img.src=src+(src.indexOf("?")<0?"?":"&")+"v="+Date.now();
+  }
+  function annGetTarget(){
+    const info=annCtxInfo;
+    if(!info) return null;
+    if(info.group==="editor-trade") return {list:tradeScreenshots,index:info.index};
+    if(info.group==="editor-feedback") return {list:feedbackScreenshots,index:info.index};
+    const m=find(info.memoId); if(!m) return null;
+    if(info.group==="feedback"&&m.feedback&&Array.isArray(m.feedback.screenshots)) return {list:m.feedback.screenshots,index:info.index,memo:m};
+    if(info.group==="trade"&&Array.isArray(m.screenshots)) return {list:m.screenshots,index:info.index,memo:m};
+    return null;
+  }
+  async function annSave(mode){
+    const target=annGetTarget();
+    const cur=target&&target.list[target.index];
+    if(!target||!cur){ toast("无法定位原截图，请从交易记录里重新打开"); return; }
+    if(annStrokes.length===0&&mode==="overwrite"){ toast("还没有添加注解"); return; }
+    annRedraw();
+    const dataUrl=annCanvas.toDataURL("image/png");
+    try{
+      const r=await fetch("/api/screenshot/save",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:dataUrl,name:cur.name,mode})});
+      const d=await r.json();
+      if(!d||!d.ok) throw new Error((d&&d.error)||"保存失败");
+      if(mode==="overwrite"){
+        cur.url=d.url+"?v="+Date.now();
+        if(target.memo) save();
+        else renderShotThumbs();
+        toast("已覆盖原图，注解已保存");
+      }else{
+        const item={name:d.file,url:d.url,source:(cur.source||"截图")+" · 注解",capturedAt:new Date().toISOString()};
+        target.list.push(item);
+        if(target.memo) save();
+        else renderShotThumbs();
+        toast("已另存为带注解的副本，原图保留");
+      }
+      $("#annotateOverlay").classList.remove("show");
+    }catch(err){ toast("保存失败："+err.message); }
+  }
+
+  $$("#annTools .ann-tool").forEach(b=>b.addEventListener("click",()=>annSetTool(b.dataset.tool)));
+  $$("#annColors .ann-color").forEach(b=>b.addEventListener("click",()=>{
+    annColor=b.dataset.color;
+    $$("#annColors .ann-color").forEach(x=>x.classList.toggle("active",x===b));
+    annColorInput.style.borderColor=annColor;
+  }));
+  $("#annWidth").addEventListener("change",e=>{ annWidth=Number(e.target.value)||4; });
+  $("#annUndo").addEventListener("click",()=>{
+    if(!annStrokes.length) return;
+    annRedoStack.push(annStrokes.pop()); annRedraw();
+  });
+  $("#annRedo").addEventListener("click",()=>{
+    if(!annRedoStack.length) return;
+    annStrokes.push(annRedoStack.pop()); annRedraw();
+  });
+  $("#annClear").addEventListener("click",()=>{
+    if(!annStrokes.length) return;
+    annRedoStack=annRedoStack.concat(annStrokes); annStrokes=[]; annRedraw();
+  });
+  $("#imgAnnotateBtn").addEventListener("click",()=>{
+    const src=$("#imgFull").getAttribute("src");
+    if(!src){ toast("图片尚未加载完成"); return; }
+    annOpen(src,$("#imgCaption").textContent,imgCtx);
+  });
+  $("#annSaveOverwrite").addEventListener("click",()=>annSave("overwrite"));
+  $("#annSaveCopy").addEventListener("click",()=>annSave("copy"));
+  annCanvas=$("#annCanvas"); annCtx=annCanvas.getContext("2d");
+  annCanvas.addEventListener("pointerdown",e=>{
+    if(!annBaseImg) return;
+    if(annTool==="text"){
+      const p=annPoint(e);
+      const r=annCanvas.getBoundingClientRect();
+      annColorInput.style.display="block";
+      annColorInput.style.left=(e.clientX-r.left)+"px";
+      annColorInput.style.top=(e.clientY-r.top)+"px";
+      annColorInput.style.borderColor=annColor;
+      annColorInput.value="";
+      annColorInput.focus();
+      annCommitText=p;
+      return;
+    }
+    annCanvas.setPointerCapture(e.pointerId);
+    annDrawing=true;
+    annCurrent={type:annTool,color:annColor,width:annWidth,points:[annPoint(e)]};
+    annRedraw();
+  });
+  annCanvas.addEventListener("pointermove",e=>{
+    if(!annDrawing||!annCurrent) return;
+    const p=annPoint(e);
+    if(annCurrent.type==="pen"||annCurrent.type==="highlight") annCurrent.points.push(p);
+    else annCurrent.points=[annCurrent.points[0],p];
+    annRedraw();
+  });
+  function annFinish(){
+    if(!annDrawing||!annCurrent) return;
+    annDrawing=false;
+    const pts=annCurrent.points||[];
+    const tiny=(pts.length<2)||(Math.abs(pts[pts.length-1].x-pts[0].x)<3&&Math.abs(pts[pts.length-1].y-pts[0].y)<3);
+    if(!tiny){ annStrokes.push(annCurrent); annRedoStack=[]; }
+    annCurrent=null; annRedraw();
+  }
+  annCanvas.addEventListener("pointerup",annFinish);
+  annCanvas.addEventListener("pointercancel",annFinish);
+  function annCommitInput(){
+    if(!annCommitText) return;
+    const text=annColorInput.value.trim();
+    const p=annCommitText; annCommitText=null;
+    annColorInput.style.display="none";
+    if(text){
+      annStrokes.push({type:"text",color:annColor,width:annWidth,text,x:p.x,y:p.y});
+      annRedoStack=[]; annRedraw();
+    }
+  }
+  annColorInput.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){ e.preventDefault(); annCommitInput(); }
+    else if(e.key==="Escape"){ e.preventDefault(); annCommitText=null; annColorInput.style.display="none"; }
+    e.stopPropagation();
+  });
+  annColorInput.addEventListener("blur",annCommitInput);
+  document.addEventListener("keydown",e=>{
+    if(!$("#annotateOverlay").classList.contains("show")) return;
+    if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.tagName==="SELECT")) return;
+    if(e.key==="Escape"){ $("#annotateOverlay").classList.remove("show"); return; }
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){ e.preventDefault(); if(e.shiftKey) $("#annRedo").click(); else $("#annUndo").click(); }
+    else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){ e.preventDefault(); $("#annRedo").click(); }
+  });
 
   /* ---------- Reminder ---------- */
   function beep(){
@@ -749,6 +1420,14 @@
     $("#rTitle").textContent=m.title;
     $("#rContent").textContent=m.content||"这个灵感到了该跟进的时间，花一分钟看看它。";
     $("#rTime").textContent="设定时间："+fmt(m.remindAt);
+    const rshot=$("#rShot");
+    if(rshot){
+      const shots=Array.isArray(m.screenshots)?m.screenshots:[];
+      if(shots.length){
+        rshot.innerHTML='<img src="'+esc(shots[0].url)+'" alt="盘面截图" data-viewmemo-shot="'+m.id+'|0">';
+        rshot.style.display="block";
+      }else{ rshot.innerHTML=""; rshot.style.display="none"; }
+    }
     $("#reminderOverlay").classList.add("show");
     beep(); notify(m); flashTitle();
   }
@@ -813,6 +1492,110 @@
     toast("日历文件已导出，可导入系统日历获得提醒");
   }
 
+  /* ---------- Backup / Restore ---------- */
+  const BACKUP_FORMAT="shiguang-memo-backup", BACKUP_VERSION=1;
+  let pendingImport=null;
+  function stamp(){
+    const d=new Date(),p=n=>String(n).padStart(2,"0");
+    return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+  }
+  function shotNamesOf(list){
+    const names=new Set();
+    (list||[]).forEach(m=>{
+      [m.screenshots, m.feedback&&m.feedback.screenshots].forEach(g=>{
+        if(!Array.isArray(g)) return;
+        g.forEach(s=>{
+          const mt=String((s&&s.url)||"").match(/\/data\/screenshots\/([^\/?#]+)/);
+          if(mt) names.add(mt[1]);
+        });
+      });
+    });
+    return [...names];
+  }
+  async function exportBackup(includeShots){
+    if(!memos.length){ toast("当前没有可导出的数据"); return; }
+    const payload={_format:BACKUP_FORMAT,version:BACKUP_VERSION,exportedAt:new Date().toISOString(),app:"拾光备忘录",count:memos.length,memos:memos};
+    if(includeShots){
+      const names=shotNamesOf(memos);
+      let map={};
+      if(apiReady && names.length){
+        toast("正在打包截图，请稍候…");
+        try{
+          const r=await fetch("/api/screenshots/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({files:names})});
+          const d=await r.json();
+          if(d&&d.ok&&d.screenshots) map=d.screenshots;
+        }catch(e){}
+      }
+      payload.screenshots=map;
+      download("拾光备忘录_完整备份_"+stamp()+".json",JSON.stringify(payload,null,2),"application/json;charset=utf-8");
+      const missing=names.length-Object.keys(map).length;
+      toast("已导出完整备份："+memos.length+" 条记录、"+Object.keys(map).length+" 张截图"+(missing>0?"（"+missing+" 张未打包，请确认本地服务已启动）":""));
+    }else{
+      download("拾光备忘录_数据_"+stamp()+".json",JSON.stringify(payload,null,2),"application/json;charset=utf-8");
+      toast("已导出 "+memos.length+" 条记录（不含截图）");
+    }
+  }
+  function normalizeBackup(raw){
+    let list=null, screenshots=null, exportedAt=null, src="";
+    if(Array.isArray(raw)){ list=raw; src="旧版数据 JSON"; }
+    else if(raw&&typeof raw==="object"&&Array.isArray(raw.memos)){
+      list=raw.memos;
+      screenshots=(raw.screenshots&&typeof raw.screenshots==="object"&&!Array.isArray(raw.screenshots))?raw.screenshots:null;
+      exportedAt=raw.exportedAt||null;
+      src=raw._format===BACKUP_FORMAT?"拾光备忘录完整备份":"数据 JSON";
+    }
+    if(!list) throw new Error("文件里没有找到备忘录数据");
+    const clean=list.filter(m=>m&&typeof m==="object"&&m.id!=null);
+    if(!clean.length&&list.length) throw new Error("数据条目缺少有效 id");
+    return {list:clean,screenshots,exportedAt,src,total:list.length};
+  }
+  function showImportPreview(name,text){
+    let parsed;
+    try{ parsed=normalizeBackup(JSON.parse(text)); }
+    catch(err){ toast("导入失败："+err.message); $("#importPreview").hidden=true; pendingImport=null; return; }
+    pendingImport=parsed;
+    const shotCount=parsed.screenshots?Object.keys(parsed.screenshots).length:0;
+    $("#importPreviewHead").textContent="备份预览 · "+name;
+    $("#importPreviewInfo").innerHTML=
+      "来源："+esc(parsed.src)+"<br>"+
+      "记录数：<b>"+parsed.total+"</b> 条"+(parsed.total>parsed.list.length?"（有效 "+parsed.list.length+" 条）":"")+"<br>"+
+      "导出时间："+(parsed.exportedAt?esc(fmtStamp(parsed.exportedAt)):"未记录")+"<br>"+
+      "内嵌截图：<b>"+shotCount+"</b> 张"+(shotCount?"":"（该备份未含截图，将沿用原路径）");
+    $("#importPreview").hidden=false;
+  }
+  async function doImport(){
+    if(!pendingImport){ toast("请先选择备份文件"); return; }
+    const mode=document.querySelector('input[name="importMode"]:checked').value;
+    const {list,screenshots}=pendingImport;
+    if(screenshots&&Object.keys(screenshots).length){
+      if(!apiReady){ toast("本地服务未连接，截图无法还原（记录仍会导入）"); }
+      else{
+        try{
+          const r=await fetch("/api/screenshots/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({screenshots})});
+          const d=await r.json();
+          if(!d.ok) throw new Error(d.error||"还原失败");
+          toast("截图还原："+d.restored+" 张新增，"+(d.skipped||0)+" 张已存在跳过");
+        }catch(e){ toast("截图还原失败："+e.message+"（记录仍会导入）"); }
+      }
+    }
+    let added=0, skipped=0;
+    if(mode==="replace"){
+      const seen=new Set(), clean=[];
+      list.forEach(m=>{ if(seen.has(m.id)) skipped++; else { seen.add(m.id); clean.push(m); } });
+      memos=clean; added=clean.length;
+    }else{
+      const ids=new Set(memos.map(m=>m.id)), seen=new Set();
+      list.forEach(m=>{
+        if(ids.has(m.id)||seen.has(m.id)) skipped++;
+        else { seen.add(m.id); memos.push(m); added++; }
+      });
+    }
+    pendingImport=null;
+    $("#importPreview").hidden=true;
+    save();
+    toast("导入完成：新增 "+added+" 条，跳过 "+skipped+" 条重复");
+  }
+
   /* ---------- Events ---------- */
   $("#qAdd").addEventListener("click",()=>{
     const ok=add($("#qTitle").value,{category:$("#qCategory").value,priority:$("#qPriority").value,remindAt:fromLocalInput($("#qRemind").value)});
@@ -827,6 +1610,89 @@
     $("#ePriority").value="medium"; $("#eRemind").value=""; $("#eRepeat").value="none";
     $("#editorOverlay").classList.add("show");
     setTimeout(()=>$("#eTitle").focus(),80);
+  });
+  $("#tradeNewBtn").addEventListener("click",()=>openTradeEditor(null));
+  $("#tSave").addEventListener("click",()=>{
+    const symbol=$("#tSymbol").value.trim(), dir=$("#tDirection").value;
+    const title=$("#tTitle").value.trim()||((symbol||"交易")+" · "+dirLabel(dir)+" · "+fmtStamp(new Date().toISOString()));
+    const trade={symbol,direction:dir,entry:$("#tEntry").value,stop:$("#tStop").value,target:$("#tTarget").value};
+    const remindAt=fromLocalInput($("#tRemind").value);
+    let content=$("#tContent").value.trim();
+    if(!content&&symbol) content=symbol+" "+dirLabel(dir)+" 交易计划";
+    const oldFb=tradeEditId&&find(tradeEditId)?find(tradeEditId).feedback:null;
+    const fbContent=$("#fbContent").value.trim(), nowIso=new Date().toISOString();
+    const feedbackPayload=fbTouched?{verdict:feedbackVerdict,evaluation:feedbackEval,content:fbContent,screenshots:feedbackScreenshots.slice(),createdAt:(oldFb&&oldFb.createdAt)||nowIso,updatedAt:nowIso}:null;
+    if(tradeEditId){
+      const m=find(tradeEditId); if(!m) return;
+      Object.assign(m,{title,content,category:"交易复盘",priority:"medium",remindAt,repeat:"none",
+        kind:"trade",trade,screenshots:tradeScreenshots.slice(),
+        updatedAt:new Date().toISOString(),notifiedAt:remindAt!==m.remindAt?null:m.notifiedAt});
+      if(feedbackPayload) m.feedback=feedbackPayload;
+      save();
+    }else{
+      add(title,{content,category:"交易复盘",priority:"medium",remindAt,repeat:"none",
+        extra:{kind:"trade",trade,screenshots:tradeScreenshots.slice(),...(feedbackPayload?{feedback:feedbackPayload}:{})}});
+    }
+    if(remindAt) askNotifyPermission();
+    $("#tradeOverlay").classList.remove("show");
+    toast("交易记录已保存");
+  });
+  $("#tCancel").addEventListener("click",()=>{ discardNewShots(tradeScreenshots,shotInitialCount); discardNewShots(feedbackScreenshots,fbInitialCount); $("#tradeOverlay").classList.remove("show"); });
+  $("#shotMarketBtn").addEventListener("click",()=>doCapture({mode:"title",titleHint:"市场概况"}));
+  $("#shotWindowBtn").addEventListener("click",()=>{
+    const hwnd=$("#windowSelect").value;
+    if(!hwnd){ toast("请先选择一个在线窗口"); return; }
+    doCapture({mode:"hwnd",hwnd});
+  });
+  $("#shotScreenBtn").addEventListener("click",()=>doCapture({mode:"screen"}));
+  $("#refreshWindowsBtn").addEventListener("click",()=>{loadWindows();toast("窗口列表已刷新");});
+  $("#shotThumbs").addEventListener("click",e=>{
+    const rm=e.target.closest("[data-rmshot]");
+    if(rm){ removeShot(Number(rm.dataset.rmshot)); return; }
+    const v=e.target.closest("[data-viewshot]");
+    if(v){ const i=Number(v.dataset.viewshot), s=tradeScreenshots[i]; if(s) openImage(s.url,s.source,{group:"editor-trade",index:i}); }
+  });
+  $$("#tradeOverlay [data-verdict]").forEach(b=>b.addEventListener("click",()=>{
+    feedbackVerdict=b.dataset.verdict; fbTouched=true;
+    feedbackEval=feedbackVerdict==="wrong"?"normal-failure":"normal-success";
+    $$("#tradeOverlay [data-verdict]").forEach(x=>x.classList.toggle("active",x===b));
+    $$("#tradeOverlay [data-eval]").forEach(x=>x.classList.toggle("active",x.dataset.eval===feedbackEval));
+  }));
+  $$("#tradeOverlay [data-eval]").forEach(b=>b.addEventListener("click",()=>{
+    feedbackEval=b.dataset.eval; fbTouched=true;
+    $$("#tradeOverlay [data-eval]").forEach(x=>x.classList.toggle("active",x===b));
+  }));
+  $("#fbContent").addEventListener("input",()=>{ fbTouched=true; });
+  $("#fbShotMarketBtn").addEventListener("click",()=>doCapture({mode:"title",titleHint:"市场概况"},"feedback"));
+  $("#fbShotWindowBtn").addEventListener("click",()=>{
+    const hwnd=$("#fbWindowSelect").value;
+    if(!hwnd){ toast("请先选择一个在线窗口"); return; }
+    doCapture({mode:"hwnd",hwnd},"feedback");
+  });
+  $("#fbShotScreenBtn").addEventListener("click",()=>doCapture({mode:"screen"},"feedback"));
+  $("#fbRefreshWindowsBtn").addEventListener("click",()=>{loadWindows($("#fbWindowSelect"));toast("窗口列表已刷新");});
+  $("#fbShotThumbs").addEventListener("click",e=>{
+    const rm=e.target.closest("[data-fbrm]");
+    if(rm){ removeShot(Number(rm.dataset.fbrm),"feedback"); return; }
+    const v=e.target.closest("[data-fbview]");
+    if(v){ const i=Number(v.dataset.fbview), s=feedbackScreenshots[i]; if(s) openImage(s.url,s.source,{group:"editor-feedback",index:i}); }
+  });
+  document.addEventListener("click",e=>{
+    const a=e.target.closest("[data-viewmemo-shot]");
+    if(a){
+      const parts=a.dataset.viewmemoShot.split("|"), m=find(parts[0]);
+      if(!m||!Array.isArray(m.screenshots)) return;
+      const i=Number(parts[1]), s=m.screenshots[i];
+      if(s) openImage(s.url,s.source||m.title,{memoId:m.id,group:"trade",index:i});
+      return;
+    }
+    const f=e.target.closest("[data-viewfbshot]");
+    if(f){
+      const parts=f.dataset.viewfbshot.split("|"), m=find(parts[0]);
+      if(!m||!m.feedback||!Array.isArray(m.feedback.screenshots)) return;
+      const i=Number(parts[1]), s=m.feedback.screenshots[i];
+      if(s) openImage(s.url,s.source||"反馈截图",{memoId:m.id,group:"feedback",index:i});
+    }
   });
   $("#eSave").addEventListener("click",()=>{
     const title=$("#eTitle").value.trim();
@@ -853,7 +1719,9 @@
     if(act==="restore"){ m.archived=false; save(); toast("已恢复"); }
     if(act==="purge"){ memos=memos.filter(x=>x.id!==id); save(); toast("已彻底删除"); }
     if(act==="snooze"){ snooze(id,30); }
+    if(act==="feedback"){ openFeedback(id); return; }
     if(act==="edit"){
+      if(m.kind==="trade"){ openTradeEditor(id); return; }
       editingId=id;
       $("#editorTitle").textContent="编辑灵感";
       $("#eTitle").value=m.title; $("#eContent").value=m.content||""; $("#eCategory").value=m.category||"";
@@ -870,6 +1738,10 @@
     const b=e.target.closest("[data-cat]"); if(!b) return;
     category=b.dataset.cat; render();
   });
+  $("#evalNav").addEventListener("click",e=>{
+    const b=e.target.closest("[data-evalfilter]"); if(!b) return;
+    evalFilter=b.dataset.evalfilter; render();
+  });
   $("#filterChips").addEventListener("click",e=>{
     const b=e.target.closest("[data-sort]"); if(!b) return;
     $$("#filterChips .chip").forEach(x=>x.classList.remove("active")); b.classList.add("active");
@@ -885,8 +1757,11 @@
     const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
     document.documentElement.dataset.theme=next; localStorage.setItem(THEME_KEY,next); updateThemeIcon();
   });
-  $$("[data-close]").forEach(b=>b.addEventListener("click",()=>$("#"+b.dataset.close).classList.remove("show")));
-  $$(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o) o.classList.remove("show");}));
+  $$("[data-close]").forEach(b=>b.addEventListener("click",()=>{
+    if(b.dataset.close==="tradeOverlay"){ discardNewShots(tradeScreenshots,shotInitialCount); discardNewShots(feedbackScreenshots,fbInitialCount); }
+    $("#"+b.dataset.close).classList.remove("show");
+  }));
+  $$(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o){ if(o.id==="tradeOverlay"){ discardNewShots(tradeScreenshots,shotInitialCount); discardNewShots(feedbackScreenshots,fbInitialCount); } o.classList.remove("show"); }}));
 
   $("#rDone").addEventListener("click",()=>{
     const m=find(currentReminderId); if(m) m.completedAt=new Date().toISOString();
@@ -909,21 +1784,18 @@
   $("#bindICSBtn").addEventListener("click",bindICS);
   $("#bindFileBtn").addEventListener("click",bindFile);
   $("#bindFileBtn2").addEventListener("click",bindFile);
-  $("#exportBtn").addEventListener("click",()=>{download("灵感备忘录.json",JSON.stringify(memos,null,2),"application/json");toast("已导出 JSON");});
+  $("#exportBtn").addEventListener("click",()=>exportBackup(false));
+  $("#exportFullBtn").addEventListener("click",()=>exportBackup(true));
   $("#importBtn").addEventListener("click",()=>$("#importFile").click());
   $("#importFile").addEventListener("change",e=>{
     const f=e.target.files[0]; if(!f) return;
     const r=new FileReader();
-    r.onload=()=>{
-      try{
-        const data=JSON.parse(r.result);
-        if(!Array.isArray(data)) throw new Error("bad");
-        memos=data.concat(memos); save(); toast("已导入 "+data.length+" 条灵感");
-      }catch(err){ toast("文件格式不正确"); }
-      e.target.value="";
-    };
+    r.onload=()=>{ showImportPreview(f.name,String(r.result)); e.target.value=""; };
+    r.onerror=()=>{ toast("文件读取失败"); e.target.value=""; };
     r.readAsText(f);
   });
+  $("#importConfirmBtn").addEventListener("click",doImport);
+  $("#importCancelBtn").addEventListener("click",()=>{ pendingImport=null; $("#importPreview").hidden=true; });
   $("#icsBtn").addEventListener("click",exportICS);
 
   /* ---------- Init ---------- */
@@ -943,7 +1815,12 @@
     });
     checkReminders();
     setInterval(checkReminders,15000);
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden) checkReminders();});
+    document.addEventListener("visibilitychange",()=>{
+      if(document.hidden) return;
+      checkReminders();
+      // 页面重新可见时同步磁盘上的最新记录，避免其他进程改过 memos.json 后页面显示旧截图。
+      if($$(".overlay.show").length===0) load().then(render);
+    });
   }
   init();
 })();

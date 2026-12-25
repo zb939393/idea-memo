@@ -6,13 +6,19 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { execFile } = require('child_process');
 
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'memos.json');
+const SHOT_DIR = path.join(DATA_DIR, 'screenshots');
 const PORT = Number(process.env.MEMO_PORT || 8765);
+const POWERSHELL = process.env.MEMO_POWERSHELL || 'powershell.exe';
+const WINDOWS_SCRIPT = path.join(ROOT, 'list-windows.ps1');
+const CAPTURE_SCRIPT = path.join(ROOT, 'capture-window.ps1');
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+if (!fs.existsSync(SHOT_DIR)) fs.mkdirSync(SHOT_DIR, { recursive: true });
 if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]', 'utf8');
 
 const MIME = {
@@ -50,6 +56,39 @@ function writeMemos(list) {
   fs.renameSync(tmp, DATA_FILE);
 }
 
+function readBody(req, limit = 6 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', chunk => {
+      body += chunk;
+      if (body.length > limit) { req.destroy(); reject(new Error('请求体过大')); }
+    });
+    req.on('end', () => {
+      try { resolve(JSON.parse(body || '{}')); }
+      catch (e) { reject(new Error('请求体不是合法 JSON')); }
+    });
+    req.on('error', reject);
+  });
+}
+
+function runScript(script, args) {
+  return new Promise((resolve, reject) => {
+    execFile(POWERSHELL,
+      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script].concat(args),
+      { timeout: 30000, maxBuffer: 4 * 1024 * 1024, windowsHide: true },
+      (err, stdout, stderr) => {
+        if (err) return reject(new Error(String(stderr || err.message).trim().slice(0, 300)));
+        const text = String(stdout || '').replace(/^\uFEFF/, '').trim();
+        try { resolve(JSON.parse(text)); }
+        catch (e) { reject(new Error('脚本输出解析失败：' + text.slice(0, 200))); }
+      });
+  });
+}
+
+function sendJson(res, code, obj) {
+  return send(res, code, JSON.stringify(obj), 'application/json; charset=utf-8');
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const route = url.pathname;
@@ -79,6 +118,116 @@ const server = http.createServer((req, res) => {
       }
     });
     return;
+  }
+
+  // 在线窗口列表（供交易备忘录选择截图目标）
+  if (route === '/api/windows' && req.method === 'GET') {
+    return runScript(WINDOWS_SCRIPT, [])
+      .then(windows => sendJson(res, 200, { ok: true, windows: Array.isArray(windows) ? windows : [] }))
+      .catch(e => sendJson(res, 500, { ok: false, error: e.message }));
+  }
+
+  // 截图：mode = screen（全屏） / hwnd（指定窗口） / title（标题关键字，默认市场概况）
+  if (route === '/api/capture' && req.method === 'POST') {
+    return readBody(req).then(data => {
+      const mode = String(data.mode || 'title');
+      let args;
+      if (mode === 'screen') {
+        args = ['-FullScreen'];
+      } else if (mode === 'hwnd') {
+        const hwnd = String(data.hwnd || '');
+        if (!/^\d+$/.test(hwnd)) throw new Error('hwnd 无效');
+        args = ['-Hwnd', hwnd];
+      } else {
+        args = ['-TitleHint', String(data.titleHint || '市场概况')];
+      }
+      return runScript(CAPTURE_SCRIPT, args).then(result => {
+        if (!result || result.ok !== true) throw new Error((result && result.error) || '截图失败');
+        return sendJson(res, 200, result);
+      });
+    }).catch(e => sendJson(res, 500, { ok: false, error: e.message }));
+  }
+
+  // 保存标注后的截图：mode=overwrite 覆盖原文件；mode=copy 另存为新文件（保留原图）
+  // 接收 {data:"data:image/png;base64,...", name:"shot-xxx.png", mode:"overwrite"|"copy"}
+  if (route === '/api/screenshot/save' && req.method === 'POST') {
+    return readBody(req, 64 * 1024 * 1024).then(data => {
+      const raw = String((data && data.data) || '');
+      const m = /^data:image\/png;base64,(.+)$/s.exec(raw);
+      if (!m) throw new Error('仅支持 PNG 图片数据');
+      const buf = Buffer.from(m[1], 'base64');
+      if (!buf.length || buf.length > 40 * 1024 * 1024) throw new Error('图片数据无效或过大');
+      const mode = data.mode === 'overwrite' ? 'overwrite' : 'copy';
+      let name;
+      if (mode === 'overwrite') {
+        name = String(data.name || '');
+        if (!/^shot-[\d-]+\.png$/.test(name)) throw new Error('文件名无效');
+      } else {
+        const d = new Date();
+        const p = n => String(n).padStart(2, '0');
+        name = 'shot-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' +
+          p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '-' +
+          String(Math.floor(Math.random() * 9000) + 1000) + '.png';
+      }
+      fs.writeFileSync(path.join(SHOT_DIR, name), buf);
+      return sendJson(res, 200, { ok: true, file: name, url: '/data/screenshots/' + name });
+    }).catch(e => sendJson(res, 500, { ok: false, error: e.message }));
+  }
+
+  // 删除截图文件（从备忘录移除截图时调用）
+  if (route === '/api/screenshot/delete' && req.method === 'POST') {
+    return readBody(req).then(data => {
+      const name = String(data.file || '');
+      if (!/^shot-[\d-]+\.png$/.test(name)) throw new Error('文件名无效');
+      const target = path.join(SHOT_DIR, name);
+      if (fs.existsSync(target)) fs.unlinkSync(target);
+      return sendJson(res, 200, { ok: true });
+    }).catch(e => sendJson(res, 500, { ok: false, error: e.message }));
+  }
+
+  // 批量还原截图（导入备份时调用）：{screenshots:{"shot-xxx.png":"data:image/png;base64,..."}}
+  // 同名文件已存在则跳过，避免覆盖用户现有数据；文件名白名单校验防止路径穿越
+  if (route === '/api/screenshots/restore' && req.method === 'POST') {
+    return readBody(req, 64 * 1024 * 1024).then(data => {
+      const shots = data && data.screenshots;
+      if (!shots || typeof shots !== 'object' || Array.isArray(shots)) throw new Error('截图数据无效');
+      let restored = 0, skipped = 0, failed = 0;
+      for (const name of Object.keys(shots)) {
+        if (!/^shot-[\d-]+\.png$/.test(name)) { failed++; continue; }
+        const target = path.join(SHOT_DIR, name);
+        if (fs.existsSync(target)) { skipped++; continue; }
+        const raw = String(shots[name] || '');
+        const m = /^data:image\/(?:png|jpeg);base64,(.+)$/s.exec(raw);
+        if (!m) { failed++; continue; }
+        try {
+          const buf = Buffer.from(m[1], 'base64');
+          if (!buf.length) { failed++; continue; }
+          fs.writeFileSync(target, buf);
+          restored++;
+        } catch (e) { failed++; }
+      }
+      return sendJson(res, 200, { ok: true, restored, skipped, failed });
+    }).catch(e => sendJson(res, 500, { ok: false, error: e.message }));
+  }
+
+  // 批量读取截图为 base64（导出备份时调用）：{files:["shot-xxx.png",...]}
+  if (route === '/api/screenshots/export' && req.method === 'POST') {
+    return readBody(req).then(data => {
+      const files = data && Array.isArray(data.files) ? data.files : [];
+      const out = {};
+      for (const name of files) {
+        if (!/^shot-[\d-]+\.png$/.test(name)) continue;
+        const target = path.join(SHOT_DIR, name);
+        if (!fs.existsSync(target)) continue;
+        try {
+          const buf = fs.readFileSync(target);
+          const ext = path.extname(name).toLowerCase();
+          const mime = ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : 'image/png';
+          out[name] = 'data:' + mime + ';base64,' + buf.toString('base64');
+        } catch (e) { /* skip unreadable file */ }
+      }
+      return sendJson(res, 200, { ok: true, screenshots: out });
+    }).catch(e => sendJson(res, 500, { ok: false, error: e.message }));
   }
 
   // 静态文件
