@@ -158,19 +158,26 @@ const server = http.createServer((req, res) => {
       const buf = Buffer.from(m[1], 'base64');
       if (!buf.length || buf.length > 40 * 1024 * 1024) throw new Error('图片数据无效或过大');
       const mode = data.mode === 'overwrite' ? 'overwrite' : 'copy';
-      let name;
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      const newName = () => 'shot-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' +
+        p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '-' +
+        String(Math.floor(Math.random() * 90000) + 10000) + '.png';
+      let name, backup = null;
       if (mode === 'overwrite') {
         name = String(data.name || '');
         if (!/^shot-[\d-]+\.png$/.test(name)) throw new Error('文件名无效');
+        const target = path.join(SHOT_DIR, name);
+        if (fs.existsSync(target)) {
+          const bname = newName();
+          fs.copyFileSync(target, path.join(SHOT_DIR, bname));
+          backup = { file: bname, url: '/data/screenshots/' + bname };
+        }
       } else {
-        const d = new Date();
-        const p = n => String(n).padStart(2, '0');
-        name = 'shot-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' +
-          p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '-' +
-          String(Math.floor(Math.random() * 9000) + 1000) + '.png';
+        name = newName();
       }
       fs.writeFileSync(path.join(SHOT_DIR, name), buf);
-      return sendJson(res, 200, { ok: true, file: name, url: '/data/screenshots/' + name });
+      return sendJson(res, 200, { ok: true, file: name, url: '/data/screenshots/' + name, backup });
     }).catch(e => sendJson(res, 500, { ok: false, error: e.message }));
   }
 

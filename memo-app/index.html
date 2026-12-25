@@ -330,6 +330,11 @@
   .ann-color{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
   .ann-color.active{border-color:var(--text);box-shadow:0 0 0 2px var(--surface)}
   .ann-toolbar select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 7px;font-size:12px;color:var(--text);outline:none}
+  .ann-list{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);max-height:76px;overflow:auto;flex-shrink:0}
+  .ann-item{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 5px 3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+  .ann-item b{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+  .ann-item .ann-del{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 3px;border-radius:4px}
+  .ann-item .ann-del:hover{color:var(--danger);background:color-mix(in srgb,var(--danger) 16%,transparent)}
   .ann-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:var(--surface-2);padding:12px}
   .ann-stage.big{align-items:flex-start;justify-content:flex-start}
   .ann-canvas-wrap{position:relative;display:inline-block;flex-shrink:0;line-height:0;box-shadow:0 4px 22px rgba(0,0,0,.16);border-radius:4px;overflow:hidden}
@@ -566,6 +571,7 @@
         <span class="img-zoom-label" id="imgZoomLabel"></span>
         <button class="mini-btn" id="imgZoomIn" title="放大">＋</button>
         <button class="soft-btn" id="imgAnnotateBtn" title="在图上加注解或修改截图">✎ 图上注解</button>
+        <button class="mini-btn" id="imgDeleteBtn" title="删除当前这张截图">删除此图</button>
         <button class="icon-btn" data-close="imageOverlay" title="关闭"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
       </div>
     </div>
@@ -618,6 +624,7 @@
         <button class="mini-btn" id="annClear" title="清空全部注解">清空</button>
       </div>
     </div>
+    <div class="ann-list" id="annList"></div>
     <div class="ann-stage" id="annStage">
       <div class="ann-canvas-wrap" id="annWrap">
         <canvas id="annCanvas"></canvas>
@@ -1152,6 +1159,7 @@
   let imgCtx=null; // 当前预览截图所属的记录与位置，供「图上注解」保存时定位
   function openImage(src,caption,ctx){
     imgCtx=ctx||null;
+    annCtxInfo=ctx||null;
     $("#imageOverlay").classList.add("show");
     const img=$("#imgFull");
     resetZoom();
@@ -1232,7 +1240,29 @@
     annStrokes.forEach(s=>annDrawStroke(annCtx,s));
     if(annCurrent) annDrawStroke(annCtx,annCurrent);
     $("#annInfo").textContent=annStrokes.length?(annStrokes.length+" 处注解"):"尚未添加注解";
+    annRenderList();
   }
+  const annTypeNames={arrow:"↗ 箭头",pen:"✎ 画笔",rect:"▭ 框选",ellipse:"◯ 圈选",line:"╱ 直线",highlight:"▨ 高亮",text:"T 文字"};
+  function annDesc(s){
+    return s.type==="text" ? ("T "+(s.text||"").slice(0,20)) : (annTypeNames[s.type]||"注解");
+  }
+  function annRenderList(){
+    const box=$("#annList");
+    if(!box) return;
+    if(!annStrokes.length){ box.innerHTML='<span class="img-hint">尚未添加注解 · 添加后可在下方逐条删除</span>'; return; }
+    box.innerHTML=annStrokes.map((s,i)=>
+      '<span class="ann-item"><b>'+(i+1)+'</b> '+esc(annDesc(s))+'<button class="ann-del" data-ann-del="'+i+'" title="删除这条注解">×</button></span>').join("");
+  }
+  $("#annList").addEventListener("click",e=>{
+    const b=e.target.closest("[data-ann-del]");
+    if(!b) return;
+    const i=Number(b.dataset.annDel);
+    if(i<0||i>=annStrokes.length) return;
+    annStrokes.splice(i,1);
+    annRedoStack=[];
+    annRedraw();
+    toast("已删除第 "+(i+1)+" 条注解");
+  });
   function annPoint(e){
     const r=annCanvas.getBoundingClientRect();
     return {x:(e.clientX-r.left)*annCanvas.width/r.width, y:(e.clientY-r.top)*annCanvas.height/r.height};
@@ -1315,9 +1345,10 @@
       if(!d||!d.ok) throw new Error((d&&d.error)||"保存失败");
       if(mode==="overwrite"){
         cur.url=d.url+"?v="+Date.now();
+        if(d.backup) target.list.push({name:d.backup.file,url:d.backup.url,source:(cur.source||"截图")+" · 原图备份",capturedAt:cur.capturedAt||new Date().toISOString()});
         if(target.memo) save();
         else renderShotThumbs();
-        toast("已覆盖原图，注解已保存");
+        toast(d.backup?"已覆盖原图，原图已另存备份，可随时删除注解版":"已覆盖原图，注解已保存");
       }else{
         const item={name:d.file,url:d.url,source:(cur.source||"截图")+" · 注解",capturedAt:new Date().toISOString()};
         target.list.push(item);
@@ -1352,6 +1383,26 @@
     const src=$("#imgFull").getAttribute("src");
     if(!src){ toast("图片尚未加载完成"); return; }
     annOpen(src,$("#imgCaption").textContent,imgCtx);
+  });
+  let imgDeleteArmed=0, imgDeleteKey="";
+  $("#imgDeleteBtn").addEventListener("click",()=>{
+    const target=annGetTarget();
+    const cur=target&&target.list[target.index];
+    if(!target||!cur){ toast("无法定位当前截图，请从交易记录重新打开"); return; }
+    const key=(target.memo?target.memo.id:"editor")+"|"+target.index+"|"+(cur.name||cur.url);
+    if(imgDeleteKey!==key||Date.now()-imgDeleteArmed>4000){
+      imgDeleteKey=key; imgDeleteArmed=Date.now();
+      toast("再点一次「删除此图」确认删除");
+      return;
+    }
+    imgDeleteArmed=0; imgDeleteKey="";
+    if(cur.name) fetch("/api/screenshot/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:cur.name})}).catch(()=>{});
+    target.list.splice(target.index,1);
+    $("#imageOverlay").classList.remove("show");
+    if(target.memo) save();
+    else if(target.list===tradeScreenshots) renderShots();
+    else renderFeedbackShots();
+    toast("截图已删除");
   });
   $("#annSaveOverwrite").addEventListener("click",()=>annSave("overwrite"));
   $("#annSaveCopy").addEventListener("click",()=>annSave("copy"));
