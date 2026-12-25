@@ -337,7 +337,12 @@
   .ann-item b{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
   .ann-item .ann-del,.ann-item .ann-move{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 3px;border-radius:4px}
   .ann-item .ann-del:hover{color:var(--danger);background:color-mix(in srgb,var(--danger) 16%,transparent)}
-  .ann-item .ann-move:hover{color:var(--accent-deep);background:var(--accent-soft)}
+  .ann-item .ann-move:hover,.ann-item .ann-edit:hover{color:var(--accent-deep);background:var(--accent-soft)}
+  .ann-item.picked{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-deep)}
+  .ann-textbar{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--surface);flex-shrink:0}
+  .ann-textbar.show{display:flex}
+  .ann-textbar .ann-color{width:18px;height:18px}
+  .ann-textbar .ann-size-label{font-size:11px;color:var(--muted);min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
   #annCanvas.move-mode{cursor:grab}
   #annCanvas.move-mode.dragging{cursor:grabbing}
   .ann-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:var(--surface-2);padding:12px}
@@ -621,8 +626,8 @@
         <button class="ann-color" data-color="#1f2937" style="background:#1f2937" title="黑"></button>
       </div>
       <div class="ann-group">
-        <label>粗细</label>
-        <select id="annWidth"><option value="2">细</option><option value="4" selected>中</option><option value="7">粗</option></select>
+        <label title="文字工具下同时决定字号">粗细/字号</label>
+        <select id="annWidth" title="线条粗细；文字工具下为字号"><option value="2">细/小</option><option value="4" selected>中</option><option value="7">粗/大</option></select>
       </div>
       <div class="ann-group">
         <button class="mini-btn" id="annUndo" title="撤销 (Ctrl+Z)">撤销</button>
@@ -631,6 +636,24 @@
       </div>
     </div>
     <div class="ann-list" id="annList"></div>
+    <div class="ann-textbar" id="annTextBar">
+      <span class="img-hint">已选文字注解</span>
+      <button class="mini-btn" id="annTextEdit" title="修改文字内容">✎ 改文字</button>
+      <div class="ann-group">
+        <button class="mini-btn" id="annTextSizeDown" title="缩小字号">A−</button>
+        <span class="ann-size-label" id="annTextSizeLabel"></span>
+        <button class="mini-btn" id="annTextSizeUp" title="放大字号">A＋</button>
+      </div>
+      <div class="ann-group" id="annTextColors">
+        <button class="ann-color" data-color="#ff3b30" style="background:#ff3b30" title="红"></button>
+        <button class="ann-color" data-color="#ffcc00" style="background:#ffcc00" title="黄"></button>
+        <button class="ann-color" data-color="#22c55e" style="background:#22c55e" title="绿"></button>
+        <button class="ann-color" data-color="#3b82f6" style="background:#3b82f6" title="蓝"></button>
+        <button class="ann-color" data-color="#ffffff" style="background:#ffffff" title="白"></button>
+        <button class="ann-color" data-color="#1f2937" style="background:#1f2937" title="黑"></button>
+      </div>
+      <span class="img-hint">双击图上文字也可直接改内容</span>
+    </div>
     <div class="ann-stage" id="annStage">
       <div class="ann-canvas-wrap" id="annWrap">
         <canvas id="annCanvas"></canvas>
@@ -1212,7 +1235,7 @@
   /* ---------- Annotation editor ---------- */
   let annCanvas=null, annCtx=null, annBaseImg=null, annStrokes=[];
   let annTool="arrow", annColor="#ff3b30", annWidth=4, annCurrent=null, annDrawing=false;
-  let annCommitText=null, annCtxInfo=null;
+  let annCommitText=null, annEditingIndex=null, annCtxInfo=null;
   const annColorInput=$("#annTextInput");
 
   function annDrawStroke(ctx,s,glow){
@@ -1289,6 +1312,7 @@
     if(annCurrent) annDrawStroke(annCtx,annCurrent);
     $("#annInfo").textContent=annStrokes.length?(annStrokes.length+" 处注解"):"尚未添加注解";
     annRenderList();
+    annUpdateTextBar();
   }
   const annTypeNames={arrow:"↗ 箭头",pen:"✎ 画笔",rect:"▭ 框选",ellipse:"◯ 圈选",line:"╱ 直线",highlight:"▨ 高亮",text:"T 文字"};
   function annDesc(s){
@@ -1297,12 +1321,50 @@
   function annRenderList(){
     const box=$("#annList");
     if(!box) return;
-    const key=annStrokes.map(s=>s.type+":"+(s.text||"")+":"+(s.points?s.points.length:0)).join("|");
+    const key=annStrokes.map(s=>s.type+":"+(s.text||"")+":"+s.width+":"+s.color+":"+(s.points?s.points.length:0)).join("|")+"#"+annPicked;
     if(key===annListKey) return;
     annListKey=key;
     if(!annStrokes.length){ box.innerHTML='<span class="img-hint">尚未添加注解 · 添加后可在下方逐条删除</span>'; return; }
     box.innerHTML=annStrokes.map((s,i)=>
-      '<span class="ann-item" data-ann-item="'+i+'"><b>'+(i+1)+'</b> '+esc(annDesc(s))+'<button class="ann-move" data-ann-move="'+i+'" title="移动这条注解">✥</button><button class="ann-del" data-ann-del="'+i+'" title="删除这条注解">×</button></span>').join("");
+      '<span class="ann-item'+(i===annPicked?" picked":"")+'" data-ann-item="'+i+'"><b>'+(i+1)+'</b> '+esc(annDesc(s))+
+      (s.type==="text"?'<button class="ann-edit" data-ann-edit="'+i+'" title="修改这条文字">✎</button>':'')+
+      '<button class="ann-move" data-ann-move="'+i+'" title="移动这条注解">✥</button><button class="ann-del" data-ann-del="'+i+'" title="删除这条注解">×</button></span>').join("");
+  }
+  function annSetPicked(i){
+    annPicked=i;
+    annSetTool("move");
+    annSetHighlight(i);
+  }
+  function annUpdateTextBar(){
+    const bar=$("#annTextBar");
+    if(!bar) return;
+    const s=annPicked>=0?annStrokes[annPicked]:null;
+    if(!s||s.type!=="text"){
+      bar.classList.remove("show");
+      $$("#annTextColors .ann-color").forEach(b=>b.classList.remove("active"));
+      return;
+    }
+    bar.classList.add("show");
+    $("#annTextSizeLabel").textContent=Math.max(16,s.width*5)+"px";
+    $$("#annTextColors .ann-color").forEach(b=>b.classList.toggle("active",b.dataset.color===s.color));
+  }
+  function annEditText(i,ev){
+    const s=annStrokes[i];
+    if(!s||s.type!=="text") return;
+    annSetPicked(i);
+    const r=annCanvas.getBoundingClientRect();
+    const scale=r.width/Math.max(1,annCanvas.width);
+    annEditingIndex=i;
+    annCommitText={x:s.x,y:s.y};
+    annOpenedAt=Date.now();
+    annColorInput.style.display="block";
+    annColorInput.style.borderColor=s.color;
+    annColorInput.value=s.text||"";
+    annColorInput.style.left=Math.max(0,Math.min(s.x*scale,r.width-190))+"px";
+    annColorInput.style.top=Math.max(0,Math.min(s.y*scale-30,r.height-36))+"px";
+    annColorInput.focus();
+    annColorInput.select();
+    setTimeout(()=>{ if(annCommitText && document.activeElement!==annColorInput) annColorInput.focus(); },0);
   }
   $("#annList").addEventListener("mouseover",e=>{
     const t=e.target.closest("[data-ann-item]");
@@ -1312,11 +1374,17 @@
   });
   $("#annList").addEventListener("mouseleave",()=>{ if(annHighlight!==-1) annSetHighlight(annPicked>=0?annPicked:-1); });
   $("#annList").addEventListener("click",e=>{
+    const ed=e.target.closest("[data-ann-edit]");
+    if(ed){
+      const i=Number(ed.dataset.annEdit);
+      if(i>=0&&i<annStrokes.length) annEditText(i,e);
+      return;
+    }
     const mv=e.target.closest("[data-ann-move]");
     if(mv){
       const i=Number(mv.dataset.annMove);
       if(i<0||i>=annStrokes.length) return;
-      annPicked=i; annSetTool("move"); annSetHighlight(i);
+      annSetPicked(i);
       toast("在图上按住拖动高亮的「"+(i+1)+"」");
       return;
     }
@@ -1330,6 +1398,25 @@
     annRedraw();
     toast("已删除第 "+(i+1)+" 条注解");
   });
+  $("#annTextEdit").addEventListener("click",()=>{ if(annPicked>=0) annEditText(annPicked); });
+  function annModifyText(fn){
+    const s=annPicked>=0?annStrokes[annPicked]:null;
+    if(!s||s.type!=="text") return;
+    const before=annSerialize();
+    if(fn(s)){ annHistory.push(before); if(annHistory.length>60) annHistory.shift(); annFuture=[]; annRedraw(); }
+  }
+  $("#annTextSizeUp").addEventListener("click",()=>annModifyText(s=>{
+    if(s.width>=40) return false;
+    s.width=Math.min(40,s.width+2); return true;
+  }));
+  $("#annTextSizeDown").addEventListener("click",()=>annModifyText(s=>{
+    if(s.width<=2) return false;
+    s.width=Math.max(2,s.width-2); return true;
+  }));
+  $$("#annTextColors .ann-color").forEach(b=>b.addEventListener("click",()=>annModifyText(s=>{
+    if(s.color===b.dataset.color) return false;
+    s.color=b.dataset.color; return true;
+  })));
   function annPoint(e){
     const r=annCanvas.getBoundingClientRect();
     return {x:(e.clientX-r.left)*annCanvas.width/r.width, y:(e.clientY-r.top)*annCanvas.height/r.height};
@@ -1370,8 +1457,8 @@
     return best;
   }
   function annSetTool(t){
-    annTool=t; annCommitText=null; annColorInput.style.display="none";
-    if(t!=="move") annPicked=-1;
+    annTool=t; annCommitText=null; annEditingIndex=null; annColorInput.style.display="none";
+    if(t!=="move"){ annPicked=-1; $("#annTextBar").classList.remove("show"); }
     $("#annCanvas").classList.toggle("move-mode",t==="move");
     $$("#annTools .ann-tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));
   }
@@ -1408,7 +1495,10 @@
   function annOpen(src,caption,ctx){
     annCtxInfo=ctx||imgCtx;
     annStrokes=[]; annHistory=[]; annFuture=[]; annCurrent=null; annDrawing=false;
-    annPicked=-1; annDrag=null; annHighlight=-1; annSetHighlight(-1);
+    annPicked=-1; annDrag=null; annCommitText=null; annEditingIndex=null;
+    annColorInput.style.display="none";
+    $("#annTextBar").classList.remove("show");
+    annHighlight=-1; annSetHighlight(-1);
     annSetTool("arrow");
     $("#imageOverlay").classList.remove("show");
     $("#annotateOverlay").classList.add("show");
@@ -1584,15 +1674,34 @@
   }
   annCanvas.addEventListener("pointerup",annFinish);
   annCanvas.addEventListener("pointercancel",annFinish);
+  annCanvas.addEventListener("dblclick",e=>{
+    if(!annBaseImg) return;
+    let idx=annHitTest(annPoint(e));
+    if(idx<0 && annPicked>=0 && annStrokes[annPicked] && annStrokes[annPicked].type==="text") idx=annPicked;
+    if(idx>=0&&annStrokes[idx]&&annStrokes[idx].type==="text"){
+      annCommitText=null; annEditingIndex=null; annColorInput.style.display="none";
+      annEditText(idx,e);
+    }
+  });
   function annCommitInput(){
     if(!annCommitText) return;
     const text=annColorInput.value.trim();
-    const p=annCommitText; annCommitText=null;
+    const p=annCommitText, idx=annEditingIndex;
+    annCommitText=null; annEditingIndex=null;
     annColorInput.style.display="none";
+    if(idx!==null&&idx>=0&&idx<annStrokes.length){
+      if(text&&text!==annStrokes[idx].text){
+        annSnapshot();
+        annStrokes[idx].text=text;
+        annPicked=idx; annSetHighlight(-1);
+        toast("已修改文字内容");
+      }else if(!text){ toast("文字不能为空，已保留原内容"); }
+      return;
+    }
     if(text){
       annSnapshot();
       annStrokes.push({type:"text",color:annColor,width:annWidth,text,x:p.x,y:p.y});
-      annRedraw();
+      annPicked=annStrokes.length-1; annSetHighlight(-1);
     }
   }
   let annComposing=false, annOpenedAt=0;
@@ -1601,7 +1710,7 @@
   annColorInput.addEventListener("keydown",e=>{
     if(e.isComposing||annComposing) return; // 中文输入法选字时的回车不提交
     if(e.key==="Enter"){ e.preventDefault(); annCommitInput(); }
-    else if(e.key==="Escape"){ e.preventDefault(); annCommitText=null; annColorInput.style.display="none"; }
+    else if(e.key==="Escape"){ e.preventDefault(); annCommitText=null; annEditingIndex=null; annColorInput.style.display="none"; }
     e.stopPropagation();
   });
   annColorInput.addEventListener("blur",()=>{
