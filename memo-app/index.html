@@ -349,7 +349,10 @@
   .ann-stage.big{align-items:flex-start;justify-content:flex-start}
   .ann-canvas-wrap{position:relative;display:inline-block;flex-shrink:0;line-height:0;box-shadow:0 4px 22px rgba(0,0,0,.16);border-radius:4px;overflow:hidden}
   #annCanvas{display:block;cursor:crosshair;touch-action:none}
-  .ann-text-input{position:absolute;line-height:1.4;font-size:14px;padding:4px 8px;border:2px solid #ff3b30;border-radius:6px;background:rgba(255,255,255,.96);color:#111;outline:none;z-index:3;min-width:130px}
+  .ann-text-edit-row{display:none;align-items:center;gap:8px;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);flex-shrink:0}
+  .ann-text-edit-row.show{display:flex}
+  .ann-text-input{flex:1;min-width:120px;max-width:480px;line-height:1.4;font-size:14px;padding:5px 10px;border:2px solid var(--accent);border-radius:7px;background:var(--surface);color:var(--text);outline:none}
+  .ann-text-input:focus{border-color:var(--accent-deep)}
   .ann-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
   .ann-foot .img-tools{gap:8px}
 
@@ -654,10 +657,15 @@
       </div>
       <span class="img-hint">双击图上文字也可直接改内容</span>
     </div>
+    <div class="ann-text-edit-row" id="annTextEditRow">
+      <span class="img-hint" id="annTextEditLabel">输入文字</span>
+      <input id="annTextInput" class="ann-text-input" type="text" placeholder="输入注解文字，回车确认，Esc 取消">
+      <button class="mini-btn" id="annTextOk">确定</button>
+      <button class="mini-btn" id="annTextCancel">取消</button>
+    </div>
     <div class="ann-stage" id="annStage">
       <div class="ann-canvas-wrap" id="annWrap">
         <canvas id="annCanvas"></canvas>
-        <input id="annTextInput" class="ann-text-input" type="text" placeholder="输入注解文字，回车确认" style="display:none">
       </div>
     </div>
     <div class="ann-foot">
@@ -1235,8 +1243,23 @@
   /* ---------- Annotation editor ---------- */
   let annCanvas=null, annCtx=null, annBaseImg=null, annStrokes=[];
   let annTool="arrow", annColor="#ff3b30", annWidth=4, annCurrent=null, annDrawing=false;
-  let annCommitText=null, annEditingIndex=null, annCtxInfo=null;
+  let annCommitText=null, annEditingIndex=null, annCtxInfo=null, annTextCursor=null;
   const annColorInput=$("#annTextInput");
+  function annHideTextInput(){
+    annCommitText=null; annEditingIndex=null; annTextCursor=null;
+    annColorInput.style.display="none";
+    $("#annTextEditRow").classList.remove("show");
+    requestAnimationFrame(annApplyZoom);
+  }
+  function annShowTextInput(label,color,val){
+    annOpenedAt=Date.now();
+    $("#annTextEditLabel").textContent=label;
+    annColorInput.style.borderColor=color||annColor;
+    annColorInput.value=val||"";
+    $("#annTextEditRow").classList.add("show");
+    annColorInput.style.display="block";
+    requestAnimationFrame(annApplyZoom);
+  }
 
   function annDrawStroke(ctx,s,glow){
     ctx.save();
@@ -1310,6 +1333,20 @@
       annDrawStroke(annCtx,s);
     });
     if(annCurrent) annDrawStroke(annCtx,annCurrent);
+    if(annTextCursor){
+      annCtx.save();
+      annCtx.strokeStyle="#ff5a36";
+      annCtx.lineWidth=Math.max(2,annCanvas.width/500);
+      annCtx.setLineDash([8,5]);
+      annCtx.beginPath();
+      annCtx.moveTo(annTextCursor.x,annTextCursor.y-Math.max(16,annWidth*5));
+      annCtx.lineTo(annTextCursor.x,annTextCursor.y+6);
+      annCtx.stroke();
+      annCtx.setLineDash([]);
+      annCtx.fillStyle="#ff5a36";
+      annCtx.beginPath(); annCtx.arc(annTextCursor.x,annTextCursor.y,Math.max(3,annCanvas.width/600),0,Math.PI*2); annCtx.fill();
+      annCtx.restore();
+    }
     $("#annInfo").textContent=annStrokes.length?(annStrokes.length+" 处注解"):"尚未添加注解";
     annRenderList();
     annUpdateTextBar();
@@ -1352,16 +1389,9 @@
     const s=annStrokes[i];
     if(!s||s.type!=="text") return;
     annSetPicked(i);
-    const r=annCanvas.getBoundingClientRect();
-    const scale=r.width/Math.max(1,annCanvas.width);
     annEditingIndex=i;
     annCommitText={x:s.x,y:s.y};
-    annOpenedAt=Date.now();
-    annColorInput.style.display="block";
-    annColorInput.style.borderColor=s.color;
-    annColorInput.value=s.text||"";
-    annColorInput.style.left=Math.max(0,Math.min(s.x*scale,r.width-190))+"px";
-    annColorInput.style.top=Math.max(0,Math.min(s.y*scale-30,r.height-36))+"px";
+    annShowTextInput("修改第 "+(i+1)+" 条文字",s.color,s.text||"");
     annColorInput.focus();
     annColorInput.select();
     setTimeout(()=>{ if(annCommitText && document.activeElement!==annColorInput) annColorInput.focus(); },0);
@@ -1457,7 +1487,7 @@
     return best;
   }
   function annSetTool(t){
-    annTool=t; annCommitText=null; annEditingIndex=null; annColorInput.style.display="none";
+    annTool=t; annHideTextInput();
     if(t!=="move"){ annPicked=-1; $("#annTextBar").classList.remove("show"); }
     $("#annCanvas").classList.toggle("move-mode",t==="move");
     $$("#annTools .ann-tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));
@@ -1495,8 +1525,7 @@
   function annOpen(src,caption,ctx){
     annCtxInfo=ctx||imgCtx;
     annStrokes=[]; annHistory=[]; annFuture=[]; annCurrent=null; annDrawing=false;
-    annPicked=-1; annDrag=null; annCommitText=null; annEditingIndex=null;
-    annColorInput.style.display="none";
+    annPicked=-1; annDrag=null; annHideTextInput();
     $("#annTextBar").classList.remove("show");
     annHighlight=-1; annSetHighlight(-1);
     annSetTool("arrow");
@@ -1612,14 +1641,9 @@
     if(annTool==="text"){
       e.preventDefault(); // 阻止 pointerdown 默认行为把焦点从输入框移走
       const p=annPoint(e);
-      const r=annCanvas.getBoundingClientRect();
-      annCommitText=p;
-      annOpenedAt=Date.now();
-      annColorInput.style.display="block";
-      annColorInput.style.left=Math.max(0,Math.min(e.clientX-r.left,r.width-140))+"px";
-      annColorInput.style.top=Math.max(0,Math.min(e.clientY-r.top,r.height-40))+"px";
-      annColorInput.style.borderColor=annColor;
-      annColorInput.value="";
+      annCommitText=p; annEditingIndex=null; annTextCursor=p;
+      annShowTextInput("新文字注解",annColor,"");
+      annRedraw();
       annColorInput.focus();
       setTimeout(()=>{ if(annCommitText && document.activeElement!==annColorInput) annColorInput.focus(); },0);
       return;
@@ -1679,7 +1703,7 @@
     let idx=annHitTest(annPoint(e));
     if(idx<0 && annPicked>=0 && annStrokes[annPicked] && annStrokes[annPicked].type==="text") idx=annPicked;
     if(idx>=0&&annStrokes[idx]&&annStrokes[idx].type==="text"){
-      annCommitText=null; annEditingIndex=null; annColorInput.style.display="none";
+      annHideTextInput();
       annEditText(idx,e);
     }
   });
@@ -1687,8 +1711,7 @@
     if(!annCommitText) return;
     const text=annColorInput.value.trim();
     const p=annCommitText, idx=annEditingIndex;
-    annCommitText=null; annEditingIndex=null;
-    annColorInput.style.display="none";
+    annHideTextInput();
     if(idx!==null&&idx>=0&&idx<annStrokes.length){
       if(text&&text!==annStrokes[idx].text){
         annSnapshot();
@@ -1710,7 +1733,7 @@
   annColorInput.addEventListener("keydown",e=>{
     if(e.isComposing||annComposing) return; // 中文输入法选字时的回车不提交
     if(e.key==="Enter"){ e.preventDefault(); annCommitInput(); }
-    else if(e.key==="Escape"){ e.preventDefault(); annCommitText=null; annEditingIndex=null; annColorInput.style.display="none"; }
+    else if(e.key==="Escape"){ e.preventDefault(); annHideTextInput(); }
     e.stopPropagation();
   });
   annColorInput.addEventListener("blur",()=>{
@@ -1719,6 +1742,10 @@
     }
     annCommitInput();
   });
+  $("#annTextOk").addEventListener("mousedown",e=>e.preventDefault());
+  $("#annTextOk").addEventListener("click",()=>annCommitInput());
+  $("#annTextCancel").addEventListener("mousedown",e=>e.preventDefault());
+  $("#annTextCancel").addEventListener("click",()=>annHideTextInput());
   document.addEventListener("keydown",e=>{
     if(!$("#annotateOverlay").classList.contains("show")) return;
     if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.tagName==="SELECT")) return;
