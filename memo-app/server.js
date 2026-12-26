@@ -12,6 +12,8 @@ const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'memos.json');
 const SHOT_DIR = path.join(DATA_DIR, 'screenshots');
+const TRASH_DIR = path.join(DATA_DIR, 'trash');
+const TRASH_META = path.join(TRASH_DIR, 'meta.json');
 const PORT = Number(process.env.MEMO_PORT || 8765);
 const POWERSHELL = process.env.MEMO_POWERSHELL || 'powershell.exe';
 const WINDOWS_SCRIPT = path.join(ROOT, 'list-windows.ps1');
@@ -19,7 +21,30 @@ const CAPTURE_SCRIPT = path.join(ROOT, 'capture-window.ps1');
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(SHOT_DIR)) fs.mkdirSync(SHOT_DIR, { recursive: true });
+if (!fs.existsSync(TRASH_DIR)) fs.mkdirSync(TRASH_DIR, { recursive: true });
 if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]', 'utf8');
+
+const SHOT_NAME_RE = /^shot-[\d-]+\.png$/;
+function readTrashMeta() {
+  try {
+    const d = JSON.parse(fs.readFileSync(TRASH_META, 'utf8'));
+    return Array.isArray(d) ? d : [];
+  } catch (e) { return []; }
+}
+function writeTrashMeta(list) {
+  fs.writeFileSync(TRASH_META, JSON.stringify(list, null, 2), 'utf8');
+}
+function uniqueShotName(dir, name) {
+  if (!fs.existsSync(path.join(dir, name))) return name;
+  const stamp = Date.now();
+  const base = name.replace(/\.png$/, '');
+  let n = name;
+  for (let i = 0; i < 100; i++) {
+    n = base + '-' + stamp + (i ? '-' + i : '') + '.png';
+    if (!fs.existsSync(path.join(dir, n))) return n;
+  }
+  return base + '-' + Math.random().toString(36).slice(2) + '.png';
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -181,15 +206,91 @@ const server = http.createServer((req, res) => {
     }).catch(e => sendJson(res, 500, { ok: false, error: e.message }));
   }
 
-  // 删除截图文件（从备忘录移除截图时调用）
+  // 删除截图：不直接抹掉，移入 data/trash 垃圾桶并记录来源，可还原
   if (route === '/api/screenshot/delete' && req.method === 'POST') {
     return readBody(req).then(data => {
       const name = String(data.file || '');
-      if (!/^shot-[\d-]+\.png$/.test(name)) throw new Error('文件名无效');
+      if (!SHOT_NAME_RE.test(name)) throw new Error('文件名无效');
       const target = path.join(SHOT_DIR, name);
+      if (fs.existsSync(target)) {
+        const trashName = uniqueShotName(TRASH_DIR, name);
+        fs.renameSync(target, path.join(TRASH_DIR, trashName));
+        const meta = readTrashMeta().filter(x => x.file !== trashName);
+        meta.unshift({
+          file: trashName,
+          original: name,
+          deletedAt: new Date().toISOString(),
+          memoId: String(data.memoId || ''),
+          list: data.list === 'feedback' ? 'feedback' : 'screenshots',
+          index: Number.isInteger(data.index) ? data.index : -1,
+          source: String(data.source || ''),
+          size: fs.statSync(path.join(TRASH_DIR, trashName)).size
+        });
+        writeTrashMeta(meta);
+      }
+      return sendJson(res, 200, { ok: true, trashed: true });
+    }).catch(e => sendJson(res, 500, { ok: false, error: e.message }));
+  }
+
+  // 垃圾桶列表
+  if (route === '/api/trash/list' && req.method === 'GET') {
+    const meta = readTrashMeta();
+    const seen = new Set();
+    const items = [];
+    for (const e of meta) {
+      if (!SHOT_NAME_RE.test(String(e.file || ''))) continue;
+      const f = path.join(TRASH_DIR, e.file);
+      if (!fs.existsSync(f)) continue;
+      seen.add(e.file);
+      items.push({ ...e, url: '/data/trash/' + e.file, size: fs.statSync(f).size });
+    }
+    for (const f of fs.readdirSync(TRASH_DIR)) {
+      if (!SHOT_NAME_RE.test(f) || seen.has(f)) continue;
+      const st = fs.statSync(path.join(TRASH_DIR, f));
+      items.push({ file: f, original: f, deletedAt: st.mtime.toISOString(), memoId: '', list: 'screenshots', source: '', size: st.size, url: '/data/trash/' + f });
+    }
+    items.sort((a, b) => String(b.deletedAt || '').localeCompare(String(a.deletedAt || '')));
+    return sendJson(res, 200, { ok: true, items });
+  }
+
+  // 还原截图到 data/screenshots，并返回原归属信息供前端重新挂回备忘录
+  if (route === '/api/trash/restore' && req.method === 'POST') {
+    return readBody(req).then(data => {
+      const file = String(data.file || '');
+      if (!SHOT_NAME_RE.test(file)) throw new Error('文件名无效');
+      const src = path.join(TRASH_DIR, file);
+      if (!fs.existsSync(src)) throw new Error('垃圾桶里找不到这张截图');
+      const meta = readTrashMeta();
+      const entry = meta.find(x => x.file === file) || { original: file, memoId: '', list: 'screenshots', source: '' };
+      const want = SHOT_NAME_RE.test(String(entry.original || '')) ? entry.original : file;
+      const destName = uniqueShotName(SHOT_DIR, want);
+      fs.renameSync(src, path.join(SHOT_DIR, destName));
+      writeTrashMeta(meta.filter(x => x.file !== file));
+      return sendJson(res, 200, { ok: true, file: destName, url: '/data/screenshots/' + destName, entry });
+    }).catch(e => sendJson(res, 500, { ok: false, error: e.message }));
+  }
+
+  // 彻底删除垃圾桶中的单张截图
+  if (route === '/api/trash/delete' && req.method === 'POST') {
+    return readBody(req).then(data => {
+      const file = String(data.file || '');
+      if (!SHOT_NAME_RE.test(file)) throw new Error('文件名无效');
+      const target = path.join(TRASH_DIR, file);
       if (fs.existsSync(target)) fs.unlinkSync(target);
+      writeTrashMeta(readTrashMeta().filter(x => x.file !== file));
       return sendJson(res, 200, { ok: true });
     }).catch(e => sendJson(res, 500, { ok: false, error: e.message }));
+  }
+
+  // 清空截图垃圾桶
+  if (route === '/api/trash/empty' && req.method === 'POST') {
+    for (const f of fs.readdirSync(TRASH_DIR)) {
+      if (SHOT_NAME_RE.test(f)) {
+        try { fs.unlinkSync(path.join(TRASH_DIR, f)); } catch (e) { /* ignore */ }
+      }
+    }
+    writeTrashMeta([]);
+    return sendJson(res, 200, { ok: true });
   }
 
   // 批量还原截图（导入备份时调用）：{screenshots:{"shot-xxx.png":"data:image/png;base64,..."}}

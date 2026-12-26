@@ -1,5 +1,6 @@
 # Runtime state (regenerated locally, do not upload)
 data/reminder-state.json
+data/trash/
 
 # Local OS / editor noise
 Thumbs.db

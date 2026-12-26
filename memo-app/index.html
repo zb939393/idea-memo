@@ -272,6 +272,15 @@
   .shot-cap{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .shot-remove{position:absolute;right:2px;top:2px;width:17px;height:17px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;line-height:16px;text-align:center;cursor:pointer}
   .shot-empty{font-size:11px;color:var(--muted);align-self:center}
+  .trash-card{grid-column:span 1;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;box-shadow:var(--shadow-sm)}
+  .trash-preview{height:150px;background:var(--surface-2);cursor:zoom-in;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}
+  .trash-preview img{width:100%;height:100%;object-fit:contain;display:block}
+  .trash-info{padding:10px 12px;font-size:12px;color:var(--text)}
+  .trash-src{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .trash-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+  .trash-actions{display:flex;gap:7px;padding:0 12px 11px;flex-wrap:wrap}
+  .trash-actions .mini-btn{flex:1;min-width:84px;justify-content:center}
+  .trash-empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius)}
   .dir-badge{font-size:10.5px;padding:3px 8px;border-radius:6px;font-weight:600}
   .dir-long{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
   .dir-short{background:var(--teal-soft);color:var(--teal)}
@@ -424,6 +433,7 @@
       <button class="nav-item" data-view="done"><svg class="icon"><use href="#i-check"/></svg>已完成<span class="count" id="countDone">0</span></button>
       <button class="nav-item" data-view="overdue"><svg class="icon"><use href="#i-bell"/></svg>已逾期<span class="count" id="countOverdue">0</span></button>
       <button class="nav-item" data-view="trash"><svg class="icon"><use href="#i-trash"/></svg>回收站<span class="count" id="countTrash">0</span></button>
+      <button class="nav-item" data-view="shotTrash"><svg class="icon"><use href="#i-trash"/></svg>截图垃圾桶<span class="count" id="countShotTrash">0</span></button>
     </div>
 
     <div class="nav-group">
@@ -487,7 +497,7 @@
         <button class="chip" data-sort="created">按创建时间</button>
         <button class="chip" data-sort="priority">按优先级</button>
       </div>
-      <div class="toolbar-right"><span id="resultCount">共 0 条</span><select id="repeatFilter"><option value="all">全部重复</option><option value="none">不重复</option><option value="daily">每天</option><option value="weekly">每周</option></select></div>
+      <div class="toolbar-right"><span id="resultCount">共 0 条</span><select id="repeatFilter"><option value="all">全部重复</option><option value="none">不重复</option><option value="daily">每天</option><option value="weekly">每周</option></select><button class="mini-btn" id="emptyShotTrashBtn" style="display:none">清空垃圾桶</button></div>
     </div>
 
     <div class="grid" id="grid"></div>
@@ -774,6 +784,7 @@
   const EVAL_OPTIONS=[["all","全部评价"],["classic-success","★ 经典成功案例"],["classic-failure","★ 经典失败案例"],["normal-success","普通成功"],["normal-failure","普通失败"]];
   let tradeEditId=null, tradeScreenshots=[], shotInitialCount=0, shotBusy=false;
   let feedbackVerdict="correct", feedbackEval="normal-success", feedbackScreenshots=[], fbInitialCount=0, fbTouched=false;
+  let trashItems=[];
 
   /* ---------- Storage ---------- */
   async function detectAPI(){
@@ -992,6 +1003,10 @@
   }
 
   function render(){
+    if(view==="shotTrash"){ renderTrash(); return; }
+    $("#filterChips").style.display="";
+    $("#repeatFilter").style.display="";
+    $("#emptyShotTrashBtn").style.display="none";
     const active=memos.filter(m=>!m.archived);
     $("#countAll").textContent=active.length;
     $("#countTrade").textContent=active.filter(m=>m.kind==="trade").length;
@@ -1153,10 +1168,17 @@
     }catch(e){ toast("截图失败："+e.message); }
     finally{ shotBusy=false; statusEl.textContent=""; }
   }
+  function trashDeleteShot(name,memoId,list,source,index){
+    if(!name) return;
+    fetch("/api/screenshot/delete",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({file:name,memoId:memoId||"",list:list||"screenshots",source:source||"",index:Number.isInteger(index)?index:-1})})
+      .catch(()=>toast("移入截图垃圾桶失败，请确认本地服务已启动"));
+    if(view==="shotTrash") loadTrash();
+  }
   function removeShot(i,target){
     const arr=target==="feedback"?feedbackScreenshots:tradeScreenshots;
     const s=arr[i]; if(!s) return;
-    if(s.name) fetch("/api/screenshot/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:s.name})}).catch(()=>{});
+    trashDeleteShot(s.name,tradeEditId,target==="feedback"?"feedback":"screenshots",s.source,i);
     arr.splice(i,1);
     if(target==="feedback"){ fbTouched=true; renderFeedbackShots(); } else renderShots();
   }
@@ -1178,8 +1200,90 @@
   function discardNewShots(arr,initial){
     for(let i=initial;i<arr.length;i++){
       const s=arr[i];
-      if(s&&s.name) fetch("/api/screenshot/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:s.name})}).catch(()=>{});
+      if(s&&s.name) trashDeleteShot(s.name,"",arr===feedbackScreenshots?"feedback":"screenshots",s.source);
     }
+  }
+
+  /* ---------- 截图垃圾桶 ---------- */
+  async function loadTrash(){
+    if(!apiReady){ trashItems=[]; render(); return; }
+    try{
+      const r=await fetch("/api/trash/list",{cache:"no-store"});
+      const d=await r.json();
+      trashItems=Array.isArray(d.items)?d.items:[];
+    }catch(e){ trashItems=[]; }
+    render();
+  }
+  function fmtShortTime(iso){
+    if(!iso) return "";
+    const d=new Date(iso);
+    if(isNaN(d)) return "";
+    const p=n=>String(n).padStart(2,"0");
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+  }
+  function renderTrash(){
+    $("#countShotTrash").textContent=trashItems.length;
+    $("#resultCount").textContent="共 "+trashItems.length+" 张";
+    $("#filterChips").style.display="none";
+    $("#repeatFilter").style.display="none";
+    $("#emptyShotTrashBtn").style.display=apiReady&&trashItems.length?"inline-flex":"none";
+    if(!trashItems.length){
+      $("#grid").innerHTML='<div class="trash-empty"><h3>截图垃圾桶是空的</h3><p>删除的截图会先放进这里，可随时还原，也可彻底删除。</p></div>';
+      return;
+    }
+    $("#grid").innerHTML=trashItems.map(t=>{
+      const m=t.memoId?find(t.memoId):null;
+      const where=m?(m.title||"原备忘录"):(t.memoId?"原记录已删除":"未关联记录");
+      const from=t.list==="feedback"?"反馈截图":"盘面截图";
+      return '<div class="trash-card" data-trash-file="'+esc(t.file)+'">'+
+        '<div class="trash-preview" data-trash-view="'+esc(t.file)+'"><img src="'+esc(t.url)+'" alt="垃圾桶截图" loading="lazy"></div>'+
+        '<div class="trash-info"><div class="trash-src">'+esc(t.source||from)+'</div>'+
+        '<div class="trash-meta">来自：'+esc(where)+'<br>删除于 '+esc(fmtShortTime(t.deletedAt))+'</div></div>'+
+        '<div class="trash-actions">'+
+          '<button class="mini-btn" data-trash-restore="'+esc(t.file)+'" title="还原到原备忘录">↩ 还原</button>'+
+          '<button class="mini-btn" data-trash-purge="'+esc(t.file)+'" title="彻底删除">彻底删除</button>'+
+        '</div></div>';
+    }).join("");
+  }
+  async function restoreTrashShot(file){
+    if(!apiReady){ toast("请先启动本地服务"); return; }
+    try{
+      const r=await fetch("/api/trash/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file})});
+      const d=await r.json();
+      if(!d||!d.ok) throw new Error((d&&d.error)||"还原失败");
+      const e=d.entry||{};
+      const m=e.memoId?find(e.memoId):null;
+      const shot={name:d.file,url:d.url,source:e.source||"盘面截图",capturedAt:e.deletedAt};
+      if(m){
+        const list=e.list==="feedback"
+          ? (m.feedback&&Array.isArray(m.feedback.screenshots)?m.feedback.screenshots:(m.feedback=m.feedback||{},m.feedback.screenshots=[]))
+          : (Array.isArray(m.screenshots)?m.screenshots:(m.screenshots=[]));
+        const idx=Math.max(0,Math.min(Number(e.index)||list.length,list.length));
+        list.splice(idx,0,shot);
+        save();
+        toast("截图已还原到「"+(m.title||"原备忘录")+"」");
+      }else{
+        toast("截图已还原（原记录已不存在，文件已放回 data/screenshots）");
+      }
+      await loadTrash();
+    }catch(err){ toast("还原失败："+err.message); }
+  }
+  let trashPurgeKey="", trashPurgeAt=0;
+  async function purgeTrashShot(file){
+    const now=Date.now();
+    if(trashPurgeKey!==file||now-trashPurgeAt>4000){
+      trashPurgeKey=file; trashPurgeAt=now;
+      toast("再点一次「彻底删除」确认不可恢复的删除");
+      return;
+    }
+    trashPurgeKey=""; trashPurgeAt=0;
+    try{
+      const r=await fetch("/api/trash/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file})});
+      const d=await r.json();
+      if(!d||!d.ok) throw new Error((d&&d.error)||"删除失败");
+      toast("已彻底删除");
+      await loadTrash();
+    }catch(err){ toast("删除失败："+err.message); }
   }
   function openFeedback(id){
     const m=find(id); if(!m||m.kind!=="trade") return;
@@ -1220,6 +1324,9 @@
   function openImage(src,caption,ctx){
     imgCtx=ctx||null;
     annCtxInfo=ctx||null;
+    const fromTrash=!!(ctx&&ctx.trash);
+    $("#imgDeleteBtn").style.display=fromTrash?"none":"";
+    $("#imgAnnotateBtn").style.display=fromTrash?"none":"";
     $("#imageOverlay").classList.add("show");
     const img=$("#imgFull");
     resetZoom();
@@ -1678,13 +1785,14 @@
       return;
     }
     imgDeleteArmed=0; imgDeleteKey="";
-    if(cur.name) fetch("/api/screenshot/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:cur.name})}).catch(()=>{});
+    const listName=(target.list===feedbackScreenshots||(target.memo&&target.memo.feedback&&target.list===target.memo.feedback.screenshots))?"feedback":"screenshots";
+    trashDeleteShot(cur.name,target.memo?target.memo.id:"",listName,cur.source,target.index);
     target.list.splice(target.index,1);
     $("#imageOverlay").classList.remove("show");
     if(target.memo) save();
     else if(target.list===tradeScreenshots) renderShots();
     else renderFeedbackShots();
-    toast("截图已删除");
+    toast("截图已移入垃圾桶，可随时还原");
   });
   $("#annSaveOverwrite").addEventListener("click",()=>annSave("overwrite"));
   $("#annSaveCopy").addEventListener("click",()=>annSave("copy"));
@@ -2163,8 +2271,34 @@
 
   $$(".nav-item[data-view]").forEach(b=>b.addEventListener("click",()=>{
     $$(".nav-item[data-view]").forEach(x=>x.classList.remove("active")); b.classList.add("active");
-    view=b.dataset.view; render();
+    view=b.dataset.view;
+    if(view==="shotTrash") loadTrash(); else render();
   }));
+  $("#grid").addEventListener("click",e=>{
+    if(view!=="shotTrash") return;
+    const rs=e.target.closest("[data-trash-restore]");
+    if(rs){ restoreTrashShot(rs.dataset.trashRestore); return; }
+    const pg=e.target.closest("[data-trash-purge]");
+    if(pg){ purgeTrashShot(pg.dataset.trashPurge); return; }
+    const vw=e.target.closest("[data-trash-view]");
+    if(vw){
+      const t=trashItems.find(x=>x.file===vw.dataset.trashView);
+      if(t) openImage(t.url,t.source||"垃圾桶截图",{trash:true,file:t.file});
+    }
+  });
+  let trashEmptyArmed=0;
+  $("#emptyShotTrashBtn").addEventListener("click",async()=>{
+    if(!trashItems.length) return;
+    if(Date.now()-trashEmptyArmed>4000){ trashEmptyArmed=Date.now(); toast("再点一次「清空垃圾桶」确认彻底删除全部截图"); return; }
+    trashEmptyArmed=0;
+    try{
+      const r=await fetch("/api/trash/empty",{method:"POST"});
+      const d=await r.json();
+      if(!d||!d.ok) throw new Error((d&&d.error)||"清空失败");
+      toast("截图垃圾桶已清空");
+      await loadTrash();
+    }catch(err){ toast("清空失败："+err.message); }
+  });
   $("#categoryNav").addEventListener("click",e=>{
     const b=e.target.closest("[data-cat]"); if(!b) return;
     category=b.dataset.cat; render();
@@ -2234,6 +2368,7 @@
   async function init(){
     await load();
     render();
+    loadTrash();
     updateNotifStatus();
     getHandle("dataFile").then(h=>{
       fileHandle=h;
@@ -2251,7 +2386,7 @@
       if(document.hidden) return;
       checkReminders();
       // 页面重新可见时同步磁盘上的最新记录，避免其他进程改过 memos.json 后页面显示旧截图。
-      if($$(".overlay.show").length===0) load().then(render);
+      if($$(".overlay.show").length===0) load().then(()=>{ render(); loadTrash(); });
     });
   }
   init();
