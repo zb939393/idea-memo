@@ -339,7 +339,10 @@
   .ann-item .ann-del:hover{color:var(--danger);background:color-mix(in srgb,var(--danger) 16%,transparent)}
   .ann-item .ann-move:hover,.ann-item .ann-edit:hover{color:var(--accent-deep);background:var(--accent-soft)}
   .ann-item.picked{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-deep)}
-  .ann-textbar{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--surface);flex-shrink:0}
+  .ann-float-panel{display:none;position:absolute;z-index:6;top:10px;right:10px;max-width:calc(100% - 20px);line-height:normal;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:11px;box-shadow:0 10px 34px rgba(0,0,0,.28);overflow:hidden}
+  .ann-float-panel.show{display:block}
+  .ann-float-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:11px;color:var(--accent-deep);font-weight:600;cursor:move;user-select:none;touch-action:none}
+  .ann-textbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px}
   .ann-textbar.show{display:flex}
   .ann-textbar .ann-color{width:18px;height:18px}
   .ann-textbar .ann-size-label{font-size:11px;color:var(--muted);min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
@@ -349,9 +352,9 @@
   .ann-stage.big{align-items:flex-start;justify-content:flex-start}
   .ann-canvas-wrap{position:relative;display:inline-block;flex-shrink:0;line-height:0;box-shadow:0 4px 22px rgba(0,0,0,.16);border-radius:4px;overflow:hidden}
   #annCanvas{display:block;cursor:crosshair;touch-action:none}
-  .ann-text-edit-row{display:none;align-items:center;gap:8px;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);flex-shrink:0}
+  .ann-text-edit-row{display:none;align-items:center;gap:7px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid var(--line);background:var(--surface-2)}
   .ann-text-edit-row.show{display:flex}
-  .ann-text-input{flex:1;min-width:120px;max-width:480px;line-height:1.4;font-size:14px;padding:5px 10px;border:2px solid var(--accent);border-radius:7px;background:var(--surface);color:var(--text);outline:none}
+  .ann-text-input{flex:1;min-width:140px;max-width:240px;line-height:1.4;font-size:13px;padding:5px 9px;border:2px solid var(--accent);border-radius:7px;background:var(--surface);color:var(--text);outline:none}
   .ann-text-input:focus{border-color:var(--accent-deep)}
   .ann-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
   .ann-foot .img-tools{gap:8px}
@@ -639,33 +642,38 @@
       </div>
     </div>
     <div class="ann-list" id="annList"></div>
-    <div class="ann-textbar" id="annTextBar">
-      <span class="img-hint">已选文字注解</span>
-      <button class="mini-btn" id="annTextEdit" title="修改文字内容">✎ 改文字</button>
-      <div class="ann-group">
-        <button class="mini-btn" id="annTextSizeDown" title="缩小字号">A−</button>
-        <span class="ann-size-label" id="annTextSizeLabel"></span>
-        <button class="mini-btn" id="annTextSizeUp" title="放大字号">A＋</button>
-      </div>
-      <div class="ann-group" id="annTextColors">
-        <button class="ann-color" data-color="#ff3b30" style="background:#ff3b30" title="红"></button>
-        <button class="ann-color" data-color="#ffcc00" style="background:#ffcc00" title="黄"></button>
-        <button class="ann-color" data-color="#22c55e" style="background:#22c55e" title="绿"></button>
-        <button class="ann-color" data-color="#3b82f6" style="background:#3b82f6" title="蓝"></button>
-        <button class="ann-color" data-color="#ffffff" style="background:#ffffff" title="白"></button>
-        <button class="ann-color" data-color="#1f2937" style="background:#1f2937" title="黑"></button>
-      </div>
-      <span class="img-hint">双击图上文字也可直接改内容</span>
-    </div>
-    <div class="ann-text-edit-row" id="annTextEditRow">
-      <span class="img-hint" id="annTextEditLabel">输入文字</span>
-      <input id="annTextInput" class="ann-text-input" type="text" placeholder="输入注解文字，回车确认，Esc 取消">
-      <button class="mini-btn" id="annTextOk">确定</button>
-      <button class="mini-btn" id="annTextCancel">取消</button>
-    </div>
     <div class="ann-stage" id="annStage">
       <div class="ann-canvas-wrap" id="annWrap">
         <canvas id="annCanvas"></canvas>
+        <div class="ann-float-panel" id="annFloatPanel">
+          <div class="ann-float-head" id="annFloatHead">
+            <span id="annFloatTitle">文字注解</span>
+            <span class="img-hint">按住拖动可移到空白处</span>
+          </div>
+          <div class="ann-textbar" id="annTextBar">
+            <span class="img-hint">已选文字注解</span>
+            <button class="mini-btn" id="annTextEdit" title="修改文字内容">✎ 改文字</button>
+            <div class="ann-group">
+              <button class="mini-btn" id="annTextSizeDown" title="缩小字号">A−</button>
+              <span class="ann-size-label" id="annTextSizeLabel"></span>
+              <button class="mini-btn" id="annTextSizeUp" title="放大字号">A＋</button>
+            </div>
+            <div class="ann-group" id="annTextColors">
+              <button class="ann-color" data-color="#ff3b30" style="background:#ff3b30" title="红"></button>
+              <button class="ann-color" data-color="#ffcc00" style="background:#ffcc00" title="黄"></button>
+              <button class="ann-color" data-color="#22c55e" style="background:#22c55e" title="绿"></button>
+              <button class="ann-color" data-color="#3b82f6" style="background:#3b82f6" title="蓝"></button>
+              <button class="ann-color" data-color="#ffffff" style="background:#ffffff" title="白"></button>
+              <button class="ann-color" data-color="#1f2937" style="background:#1f2937" title="黑"></button>
+            </div>
+          </div>
+          <div class="ann-text-edit-row" id="annTextEditRow">
+            <span class="img-hint" id="annTextEditLabel">输入文字</span>
+            <input id="annTextInput" class="ann-text-input" type="text" placeholder="输入注解文字，回车确认，Esc 取消">
+            <button class="mini-btn" id="annTextOk">确定</button>
+            <button class="mini-btn" id="annTextCancel">取消</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="ann-foot">
@@ -1245,10 +1253,26 @@
   let annTool="arrow", annColor="#ff3b30", annWidth=4, annCurrent=null, annDrawing=false;
   let annCommitText=null, annEditingIndex=null, annCtxInfo=null, annTextCursor=null;
   const annColorInput=$("#annTextInput");
+  let annFloatMoved=false;
+  function annSyncFloat(){
+    const bar=$("#annTextBar"), row=$("#annTextEditRow"), panel=$("#annFloatPanel");
+    const any=bar.classList.contains("show")||row.classList.contains("show");
+    const was=panel.classList.contains("show");
+    panel.classList.toggle("show",any);
+    if(!any) return;
+    $("#annFloatTitle").textContent=row.classList.contains("show")?$("#annTextEditLabel").textContent:"已选文字注解";
+    if(!annFloatMoved){
+      const wrap=$("#annWrap");
+      panel.style.right="auto";
+      panel.style.left=Math.max(4,wrap.clientWidth-panel.offsetWidth-10)+"px";
+      panel.style.top="10px";
+    }
+  }
   function annHideTextInput(){
     annCommitText=null; annEditingIndex=null; annTextCursor=null;
     annColorInput.style.display="none";
     $("#annTextEditRow").classList.remove("show");
+    annSyncFloat();
     requestAnimationFrame(annApplyZoom);
   }
   function annShowTextInput(label,color,val){
@@ -1258,8 +1282,29 @@
     annColorInput.value=val||"";
     $("#annTextEditRow").classList.add("show");
     annColorInput.style.display="block";
+    annSyncFloat();
     requestAnimationFrame(annApplyZoom);
   }
+  let annFloatDrag=null;
+  $("#annFloatHead").addEventListener("pointerdown",e=>{
+    if(!$("#annFloatPanel").classList.contains("show")) return;
+    e.preventDefault(); e.stopPropagation();
+    const panel=$("#annFloatPanel"), wrap=$("#annWrap");
+    panel.style.right="auto";
+    if(!panel.style.left) panel.style.left=Math.max(4,wrap.clientWidth-panel.offsetWidth-10)+"px";
+    annFloatDrag={sx:e.clientX,sy:e.clientY,l:panel.offsetLeft,t:panel.offsetTop};
+    $("#annFloatHead").setPointerCapture(e.pointerId);
+  });
+  $("#annFloatHead").addEventListener("pointermove",e=>{
+    if(!annFloatDrag) return;
+    const panel=$("#annFloatPanel"), wrap=$("#annWrap");
+    const x=Math.max(2,Math.min(wrap.clientWidth-panel.offsetWidth-2,annFloatDrag.l+e.clientX-annFloatDrag.sx));
+    const y=Math.max(2,Math.min(Math.max(2,wrap.clientHeight-panel.offsetHeight-2),annFloatDrag.t+e.clientY-annFloatDrag.sy));
+    panel.style.left=x+"px"; panel.style.top=y+"px";
+    annFloatMoved=true;
+  });
+  $("#annFloatHead").addEventListener("pointerup",()=>{ annFloatDrag=null; });
+  $("#annFloatHead").addEventListener("pointercancel",()=>{ annFloatDrag=null; });
   function annCancelTextEdit(){
     annPicked=-1;
     annHideTextInput();
@@ -1384,11 +1429,13 @@
     if(!s||s.type!=="text"){
       bar.classList.remove("show");
       $$("#annTextColors .ann-color").forEach(b=>b.classList.remove("active"));
+      annSyncFloat();
       return;
     }
     bar.classList.add("show");
     $("#annTextSizeLabel").textContent=Math.max(16,s.width*5)+"px";
     $$("#annTextColors .ann-color").forEach(b=>b.classList.toggle("active",b.dataset.color===s.color));
+    annSyncFloat();
   }
   function annEditText(i,ev){
     const s=annStrokes[i];
@@ -1530,8 +1577,9 @@
   function annOpen(src,caption,ctx){
     annCtxInfo=ctx||imgCtx;
     annStrokes=[]; annHistory=[]; annFuture=[]; annCurrent=null; annDrawing=false;
-    annPicked=-1; annDrag=null; annHideTextInput();
+    annPicked=-1; annDrag=null; annFloatMoved=false; annHideTextInput();
     $("#annTextBar").classList.remove("show");
+    annSyncFloat();
     annHighlight=-1; annSetHighlight(-1);
     annSetTool("arrow");
     $("#imageOverlay").classList.remove("show");
